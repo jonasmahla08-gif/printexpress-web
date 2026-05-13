@@ -75,6 +75,10 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .btn--outline{background:transparent;color:var(--white);border-color:rgba(255,255,255,.25)}
 .btn--outline:hover{border-color:var(--yellow);color:var(--yellow);background:rgba(255,229,0,.06)}
 .btn--card{margin-top:16px;padding:12px 24px;font-size:.78rem;width:100%;justify-content:center}
+.distinguido .btn:not(.btn--outline):not(.dist__redeem-btn):not(.dist__approve-btn),
+.contacto .btn:not(.btn--outline){background:var(--yellow);color:var(--black);border-color:var(--yellow)}
+.distinguido .btn:not(.btn--outline):not(.dist__redeem-btn):not(.dist__approve-btn):hover,
+.contacto .btn:not(.btn--outline):hover{background:var(--yellow-dim);border-color:var(--yellow-dim);color:var(--black);box-shadow:0 8px 30px rgba(255,229,0,.25)}
 
 /* ========== HERO ========== */
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:130px 0 90px;background:var(--yellow);overflow:hidden}
@@ -152,7 +156,7 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .form__input.is-error{border-color:#e53e3e}
 .form__label{position:absolute;left:20px;top:18px;font-size:.88rem;color:rgba(255,255,255,.38);pointer-events:none;transition:var(--ease)}
 .form__input:focus~.form__label,
-.form__input:not(:placeholder-shown)~.form__label{transform:translateY(-30px) scale(.78);color:var(--yellow)}
+.form__input:not(:placeholder-shown)~.form__label{transform:translateY(-30px) scale(.78);color:var(--yellow);background:var(--black);padding:0 6px;left:14px;transform-origin:left center;border-radius:3px}
 .form__label--select{position:static;display:block;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;pointer-events:auto}
 .form__select{width:100%;padding:16px 20px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);border-radius:var(--radius-sm);color:var(--white);font-size:.95rem;font-weight:500;cursor:pointer;transition:var(--ease);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
 .form__select:focus{border-color:var(--yellow)}
