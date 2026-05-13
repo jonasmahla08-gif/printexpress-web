@@ -32,6 +32,7 @@
 
 /* ---- RESET ---- */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:var(--ff-body);font-weight:500;color:var(--black);background:var(--white);line-height:1.65;overflow-x:hidden}
 img,svg{display:block;max-width:100%}
@@ -280,26 +281,46 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
   .contacto__grid{gap:var(--s-md)}
 }
 @media(max-width:768px){
+  .container{width:100%;padding-left:20px;padding-right:20px}
   .hero{padding:100px 0 56px;min-height:0}
+  .hero__title{margin-bottom:var(--s-sm)}
+  .hero__line--lg{font-size:clamp(2.6rem,12vw,5rem);letter-spacing:-.02em}
+  .hero__line--sm{font-size:clamp(.85rem,2.8vw,1.2rem);letter-spacing:.2em}
+  .hero__sub{font-size:.95rem;line-height:1.55}
   .hero__circle--1{width:200px;height:200px;top:-30px;right:-20px}
   .hero__circle--2{width:130px;height:130px}
+  .section-title{font-size:clamp(1.5rem,5.5vw,2.2rem);line-height:1.15;word-wrap:break-word}
   .servicios,.portafolio{padding:56px 0}
   .distinguido{padding:56px 0}
   .contacto{padding:56px 0 0}
   .card__img{height:150px}
   .card__body{padding:var(--s-sm)}
+  .card__title{font-size:.95rem;word-wrap:break-word}
+  .card__desc{font-size:.85rem}
   .dist__db-header{flex-wrap:wrap}
+  .dist__panel-title{word-wrap:break-word}
+  .contacto__heading{font-size:1.2rem}
+  .contacto__row p{word-wrap:break-word;overflow-wrap:anywhere}
 }
 @media(max-width:480px){
-  .hero{padding:88px 0 44px}
-  .hero__cta{width:100%;justify-content:center}
+  .container{padding-left:16px;padding-right:16px}
+  .hero{padding:90px 0 40px}
+  .hero__line--sm{font-size:.78rem;letter-spacing:.18em;margin-bottom:6px}
+  .hero__line--lg{font-size:clamp(2.2rem,13.5vw,3.6rem)}
+  .hero__sub{font-size:.88rem;margin-bottom:18px}
+  .hero__cta{width:100%;justify-content:center;padding:14px 20px}
+  .section-title{font-size:1.5rem;margin-bottom:var(--s-sm)}
+  .section-tag{font-size:.68rem;letter-spacing:.18em}
   .servicios,.portafolio,.distinguido{padding:44px 0}
   .contacto{padding:44px 0 0}
-  .btn{padding:14px 22px;font-size:.82rem}
-  .btn--card{padding:11px 14px}
-  .section-title{font-size:clamp(1.5rem,7vw,2.2rem)}
-  .dist__card{width:min(300px,calc(100vw - 64px))}
+  .btn{padding:14px 22px;font-size:.8rem;letter-spacing:.08em}
+  .btn--card{padding:11px 14px;font-size:.72rem}
+  .card__tags li{font-size:.68rem;padding:4px 11px}
+  .grid-4{gap:var(--s-sm)}
+  .distinguido__sub{font-size:.85rem;margin-bottom:32px;padding:0 8px}
+  .dist__card{width:min(280px,100%)}
   .dist__panel-title{font-size:1.1rem}
+  .dist__panel-sub{font-size:.82rem;padding:0 4px}
   .dist__form{max-width:100%}
   .dist__form-actions{flex-direction:column;max-width:100%}
   .dist__full-btn{max-width:100%}
@@ -310,7 +331,14 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
   .dist__btn-nfc{width:100%;justify-content:center}
   .dist__back{align-self:stretch;text-align:center;justify-content:center}
   .dist__db-grid{grid-template-columns:1fr}
+  .dist__db-card{padding:18px}
+  .dist__client-name{font-size:1.05rem}
   .masonry__item--wide{grid-column:span 1}
+  .contacto__heading{font-size:1.1rem}
+  .form__input{padding:15px 16px;font-size:.92rem}
+  .form__label{left:16px;top:15px}
+  .fab-wa{width:54px;height:54px;bottom:18px;right:18px}
+  .fab-wa svg{width:26px;height:26px}
 }
 
 /* ========== REVEAL ========== */
