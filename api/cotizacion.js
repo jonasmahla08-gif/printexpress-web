@@ -82,13 +82,19 @@ export default async function handler(req, res) {
         `Contacto: ${contacto.email || 's/correo'} · ${contacto.telefono || 's/telefono'}`,
         contacto.notas ? `Mensaje: ${contacto.notas}` : null
       ].filter(Boolean).join('\n'),
+      // Presentacion del proyecto: los valores deben salir de las listas que
+      // usa la suite (TIPOS_PAPEL, ACABADOS, MEDIDAS_COMUNES en
+      // src/features/cotizaciones/types.ts). Un valor fuera de esas listas
+      // deja el selector vacio al abrir la cotizacion en el panel.
       presentacion: {
         titulo: String(body.asunto || 'Solicitud web').slice(0, 120),
         contenido: contacto.notas || '',
         descripcion: '',
-        medidas: String(body.medidas ?? '').slice(0, 120) || 'Por definir',
-        tipoPapel: 'Por definir',
-        acabado: 'Por definir',
+        // El cliente escribe la medida en texto libre; si la deja vacia se
+        // marca como "Personalizado", que si existe en la lista.
+        medidas: String(body.medidas ?? '').trim().slice(0, 120) || 'Personalizado',
+        tipoPapel: 'Otro',
+        acabado: 'Sin acabado',
         tiempoEntrega: '',
         vigenciaDias: 10
       },
