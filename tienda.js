@@ -12,6 +12,12 @@
   // Los productos por m2 necesitan medidas: no se pueden comprar sueltos.
   const esCotizable = p => p.unidad === 'm2';
 
+  // Copia de la lista que vive en api/_lib.js (ahi esta la fuente de la verdad).
+  // Esto solo sirve para habilitar o no el boton; quien decide es el servidor.
+  const ZONAS_ENTREGA = ['Cancún', 'Puerto Morelos', 'Leona Vicario', 'Alfredo V. Bonfil'];
+  const CATEGORIAS_DIGITALES = ['Diseno grafico', 'Invitaciones digitales'];
+  const esDigital = p => CATEGORIAS_DIGITALES.includes(p.categoria);
+
   const money = n =>
     '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 0 });
 
@@ -78,6 +84,7 @@
       art.className = 'prod';
       art.innerHTML = `
         <span class="prod__cat">${p.categoria}</span>
+        ${esDigital(p) ? '<span class="prod__badge">Digital · todo México</span>' : ''}
         <h3 class="prod__nombre">${p.nombre}</h3>
         <div class="prod__pie">
           <div class="prod__precio-wrap">
@@ -138,7 +145,6 @@
     $('carritoBadge').textContent = piezas;
     $('carritoBadge').hidden = piezas === 0;
     $('carritoTotal').textContent = money(total);
-    $('btnPagar').disabled = piezas === 0;
     vacio.hidden = piezas > 0;
 
     lista.innerHTML = '';
@@ -170,6 +176,64 @@
       );
       lista.appendChild(li);
     });
+
+    revisarEntrega();
+  }
+
+  /* ---------- Zona de cobertura ----------
+     Los productos fisicos solo se entregan en la zona; los digitales
+     (diseno e invitaciones) se envian por correo a todo Mexico. */
+  function requiereEntrega() {
+    const c = leerCarrito();
+    return Object.keys(c).some(id => {
+      const p = catalogo.find(x => x.id === id);
+      return p && !esDigital(p);
+    });
+  }
+
+  function revisarEntrega() {
+    const hayAlgo = Object.keys(leerCarrito()).length > 0;
+    const fisico = requiereEntrega();
+    const aviso = $('zonaAviso');
+    const btn = $('btnPagar');
+
+    $('bloqueEntrega').hidden = !fisico;
+
+    if (!hayAlgo) { btn.disabled = true; aviso.hidden = true; return; }
+
+    if (!fisico) {
+      aviso.className = 'zona-aviso zona-aviso--ok';
+      aviso.textContent = '✓ Tu pedido es digital: lo entregamos por correo a todo México.';
+      aviso.hidden = false;
+      btn.disabled = false;
+      return;
+    }
+
+    const loc = $('checkoutLocalidad').value;
+    if (!loc) {
+      aviso.className = 'zona-aviso';
+      aviso.textContent = 'Elige tu localidad de entrega para continuar.';
+      aviso.hidden = false;
+      btn.disabled = true;
+      return;
+    }
+
+    if (!ZONAS_ENTREGA.includes(loc)) {
+      aviso.className = 'zona-aviso zona-aviso--bloqueo';
+      aviso.innerHTML =
+        'Todavía no entregamos productos físicos fuera de ' +
+        ZONAS_ENTREGA.join(', ') + '.<br>' +
+        'Escríbenos por WhatsApp y buscamos una opción de envío, ' +
+        'o quita los productos físicos para dejar solo los digitales.';
+      aviso.hidden = false;
+      btn.disabled = true;
+      return;
+    }
+
+    aviso.className = 'zona-aviso zona-aviso--ok';
+    aviso.textContent = `✓ Entregamos en ${loc}.`;
+    aviso.hidden = false;
+    btn.disabled = false;
   }
 
   /* ---------- Pago con Stripe ---------- */
@@ -190,6 +254,21 @@
       err.hidden = false; return;
     }
 
+    const fisico = requiereEntrega();
+    const localidad = fisico ? $('checkoutLocalidad').value : '';
+    const direccion = fisico ? $('checkoutDireccion').value.trim() : '';
+
+    if (fisico) {
+      if (!ZONAS_ENTREGA.includes(localidad)) {
+        err.textContent = 'Elige una localidad dentro de nuestra zona de entrega.';
+        err.hidden = false; return;
+      }
+      if (direccion.length < 8) {
+        err.textContent = 'Escribe la dirección de entrega.';
+        err.hidden = false; return;
+      }
+    }
+
     const btn = $('btnPagar');
     btn.disabled = true;
     btn.textContent = 'Conectando…';
@@ -198,7 +277,11 @@
       const r = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items, nombre, email, telefono, notas: $('checkoutNotas').value })
+        body: JSON.stringify({
+          items, nombre, email, telefono,
+          localidad, direccion,
+          notas: $('checkoutNotas').value
+        })
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'No se pudo iniciar el pago.');
@@ -285,7 +368,7 @@
       aviso.textContent = 'Pago cancelado. Tu carrito sigue disponible cuando quieras retomarlo.';
     }
     aviso.hidden = false;
-    history.replaceState({}, '', location.pathname + '#tienda');
+    history.replaceState({}, '', location.pathname);
   }
 
   /* ---------- Arranque ---------- */
@@ -293,6 +376,7 @@
     if (!$('tiendaGrid')) return;
 
     $('btnPagar').addEventListener('click', pagar);
+    $('checkoutLocalidad').addEventListener('change', revisarEntrega);
     $('cotForm').addEventListener('submit', enviarCotizacion);
     $('cotCerrar').addEventListener('click', cerrarCotizacion);
     $('cotModal').addEventListener('click', e => {

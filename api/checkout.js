@@ -3,7 +3,7 @@
 // nunca del navegador. Devuelve la URL a la que hay que redirigir al cliente.
 
 import Stripe from 'stripe';
-import { db, preciosReales, limpiaContacto, cors } from './_lib.js';
+import { db, preciosReales, limpiaContacto, validaEntrega, cors } from './_lib.js';
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -15,7 +15,15 @@ export default async function handler(req, res) {
     const stripe = new Stripe(secret);
 
     const contacto = limpiaContacto(req.body ?? {});
-    const { lineas, totales } = await preciosReales(db(), req.body?.items);
+    const { lineas, totales, requiereEntrega } =
+      await preciosReales(db(), req.body?.items);
+
+    // Bloquea el cobro si hay producto fisico fuera de la zona de cobertura.
+    const entrega = validaEntrega({
+      requiereEntrega,
+      localidad: req.body?.localidad,
+      direccion: req.body?.direccion
+    });
 
     const origen = req.headers.origin || 'https://printexpressweb.vercel.app';
 
@@ -35,14 +43,17 @@ export default async function handler(req, res) {
           }
         }
       })),
-      success_url: `${origen}/?pago=ok&sesion={CHECKOUT_SESSION_ID}#tienda`,
-      cancel_url: `${origen}/?pago=cancelado#tienda`,
+      success_url: `${origen}/tienda?pago=ok&sesion={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origen}/tienda?pago=cancelado`,
       // El webhook usa esto para crear el pedido ya con el pago confirmado.
       metadata: {
         nombre: contacto.nombre,
         telefono: contacto.telefono,
         notas: contacto.notas,
         total: String(totales.total),
+        entrega: requiereEntrega ? 'local' : 'digital',
+        localidad: entrega.localidad,
+        direccion: entrega.direccion,
         lineas: JSON.stringify(
           lineas.map(l => ({
             i: l.productoId, d: l.descripcion, c: l.cantidad, p: l.precioUnitario

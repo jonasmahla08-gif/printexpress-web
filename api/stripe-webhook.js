@@ -86,6 +86,9 @@ export default async function handler(req, res) {
       notas: [
         'PAGADO EN LINEA (Stripe)',
         `Contacto: ${email || 's/correo'} · ${meta.telefono || 's/telefono'}`,
+        meta.entrega === 'digital'
+          ? 'ENTREGA: digital (por correo, sin envio fisico)'
+          : `ENTREGA A DOMICILIO — ${meta.localidad || 's/localidad'}\n${meta.direccion || 's/direccion'}`,
         meta.notas ? `Nota del cliente: ${meta.notas}` : null
       ].filter(Boolean).join('\n'),
       creadoEn: new Date().toISOString(),
@@ -95,6 +98,11 @@ export default async function handler(req, res) {
       stripeSessionId: sesion.id,
       stripePaymentIntent: sesion.payment_intent ?? null,
       contacto: { nombre, email, telefono: meta.telefono || '' },
+      entrega: {
+        tipo: meta.entrega === 'digital' ? 'digital' : 'local',
+        localidad: meta.localidad || '',
+        direccion: meta.direccion || ''
+      },
       lineas,
       totales: {
         subtotal: total, descuento: 0, baseGravable: total, impuesto: 0, total

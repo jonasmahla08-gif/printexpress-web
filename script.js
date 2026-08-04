@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---- File input label ---- */
   const fileInput = document.getElementById('archivo');
   const fileLabel = document.getElementById('fileLabel');
-  fileInput.addEventListener('change', () => {
+  if (fileInput) fileInput.addEventListener('change', () => {
     const name = fileInput.files[0]?.name;
     if (name) {
       fileLabel.querySelector('.form__file-name').textContent = name;
@@ -105,11 +105,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Clear error on typing
-  nombreInput.addEventListener('input', () => {
+  if (nombreInput) nombreInput.addEventListener('input', () => {
     nombreInput.classList.remove('is-error');
     errorNombre.classList.remove('is-shown');
   });
-  mensajeInput.addEventListener('input', () => {
+  if (mensajeInput) mensajeInput.addEventListener('input', () => {
     mensajeInput.classList.remove('is-error');
     errorMensaje.classList.remove('is-shown');
   });
@@ -166,13 +166,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Event listeners ---
 
   // WhatsApp button (submit)
-  form.addEventListener('submit', e => {
+  if (form) form.addEventListener('submit', e => {
     e.preventDefault();
     sendWhatsApp();
   });
 
   // Email button
-  btnEmail.addEventListener('click', () => {
+  if (btnEmail) btnEmail.addEventListener('click', () => {
     sendEmail();
   });
 

@@ -18,6 +18,33 @@ export const nuevoId = () =>
 
 export const redondea = n => Math.round((n + Number.EPSILON) * 100) / 100;
 
+/* ============================================================
+   ZONA DE ENTREGA
+   Fuente de la verdad. `tienda.js` tiene una copia solo para
+   mostrar/ocultar el boton; lo que decide es este archivo.
+   Para agregar o quitar localidades, edita SOLO esta lista.
+   ============================================================ */
+export const ZONAS_ENTREGA = [
+  'Cancún',
+  'Puerto Morelos',
+  'Leona Vicario',
+  'Alfredo V. Bonfil'
+];
+
+// Los productos de estas categorias se entregan por correo/archivo:
+// no requieren envio fisico, asi que se venden a todo Mexico.
+const CATEGORIAS_DIGITALES = ['Diseno grafico', 'Invitaciones digitales'];
+
+export const esDigital = categoria => CATEGORIAS_DIGITALES.includes(categoria);
+
+const normaliza = s =>
+  String(s ?? '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quita acentos
+    .trim().toLowerCase();
+
+export const zonaPermitida = localidad =>
+  ZONAS_ENTREGA.some(z => normaliza(z) === normaliza(localidad));
+
 export const hoy = () => new Date().toISOString().slice(0, 10);
 
 export function sumaFecha(dias) {
@@ -67,6 +94,7 @@ export async function preciosReales(supabase, items) {
       descripcion: p.nombre,
       categoria: p.categoria,
       unidad: p.unidad,
+      esFisico: !esDigital(p.categoria),
       cantidad,
       precioUnitario: Number(p.precio),
       importe: redondea(cantidad * Number(p.precio))
@@ -76,6 +104,8 @@ export async function preciosReales(supabase, items) {
   const subtotal = redondea(lineas.reduce((s, l) => s + l.importe, 0));
   return {
     lineas,
+    // Si hay al menos un producto fisico, el pedido requiere entrega local.
+    requiereEntrega: lineas.some(l => l.esFisico),
     totales: {
       subtotal,
       descuento: 0,
@@ -84,6 +114,27 @@ export async function preciosReales(supabase, items) {
       total: subtotal
     }
   };
+}
+
+/**
+ * Los productos fisicos solo se entregan en la zona de cobertura.
+ * Esta validacion vive en el servidor a proposito: el bloqueo del boton en
+ * el navegador es solo comodidad, cualquiera puede saltarselo con un POST.
+ */
+export function validaEntrega({ requiereEntrega, localidad, direccion }) {
+  if (!requiereEntrega) return { localidad: '', direccion: '' };
+
+  if (!zonaPermitida(localidad)) {
+    throw new Error(
+      'Por ahora solo entregamos productos físicos en ' +
+      ZONAS_ENTREGA.join(', ') + '. ' +
+      'Los productos digitales sí los enviamos a todo México.'
+    );
+  }
+  const dir = String(direccion ?? '').trim().slice(0, 300);
+  if (dir.length < 8) throw new Error('Escribe la dirección de entrega.');
+
+  return { localidad: String(localidad).trim(), direccion: dir };
 }
 
 // Validacion minima de los datos de contacto que captura el formulario.

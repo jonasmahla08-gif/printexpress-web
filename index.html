@@ -20,7 +20,7 @@
       </a>
       <nav class="header__nav" id="mainNav">
         <a href="#servicios" class="header__link">Servicios</a>
-        <a href="#tienda" class="header__link">Tienda</a>
+        <a href="tienda.html" class="header__link">Tienda</a>
         <a href="#portafolio" class="header__link">Portafolio</a>
         <a href="#contacto" class="header__link">Contacto</a>
       </nav>
@@ -164,112 +164,17 @@
     </div>
   </section>
 
-  <!-- ========== TIENDA ========== -->
-  <section class="tienda" id="tienda">
-    <div class="container">
-      <p class="section-tag" data-reveal>Compra en línea</p>
-      <h2 class="section-title" data-reveal>Tienda</h2>
-      <p class="tienda__sub" data-reveal>Elige lo que necesitas y págalo en línea. Los trabajos por metro cuadrado se cotizan según tus medidas.</p>
-
-      <div class="pago-aviso" id="pagoAviso" hidden></div>
-
-      <div class="tienda__filtros" id="tiendaFiltros" data-reveal></div>
-
-      <p class="tienda__cargando" id="tiendaCargando">Cargando catálogo…</p>
-
-      <div class="tienda__layout">
-        <div class="tienda__grid" id="tiendaGrid"></div>
-
-        <!-- Carrito -->
-        <aside class="carrito" id="carrito">
-          <h3 class="carrito__titulo">
-            Tu pedido
-            <span class="carrito__badge" id="carritoBadge" hidden>0</span>
-          </h3>
-
-          <p class="carrito__vacio" id="carritoVacio">Aún no has agregado nada.</p>
-          <ul class="carrito__lista" id="carritoLista"></ul>
-
-          <div class="carrito__total-row">
-            <span>Total</span>
-            <strong id="carritoTotal">$0</strong>
-          </div>
-
-          <div class="carrito__form">
-            <div class="form__field">
-              <input type="text" id="checkoutNombre" class="form__input" placeholder=" " required>
-              <label for="checkoutNombre" class="form__label">Nombre *</label>
-            </div>
-            <div class="form__field">
-              <input type="email" id="checkoutEmail" class="form__input" placeholder=" ">
-              <label for="checkoutEmail" class="form__label">Correo</label>
-            </div>
-            <div class="form__field">
-              <input type="tel" id="checkoutTel" class="form__input" placeholder=" ">
-              <label for="checkoutTel" class="form__label">Teléfono</label>
-            </div>
-            <div class="form__field">
-              <textarea id="checkoutNotas" class="form__input form__input--area" placeholder=" "></textarea>
-              <label for="checkoutNotas" class="form__label">Detalles del trabajo</label>
-            </div>
-          </div>
-
-          <p class="carrito__error" id="checkoutError" hidden></p>
-          <button class="btn btn--block" id="btnPagar" disabled>Pagar con tarjeta</button>
-          <p class="carrito__nota">Pago seguro con Stripe. No guardamos datos de tu tarjeta.</p>
-          <button class="dist__subtle-btn" id="btnCotizarLibre">¿Necesitas algo distinto? Pide una cotización</button>
-        </aside>
+  <!-- ========== TIENDA (invitacion) ========== -->
+  <section class="tienda-cta" id="tienda">
+    <div class="container tienda-cta__inner" data-reveal>
+      <div>
+        <p class="section-tag">Compra en linea</p>
+        <h2 class="section-title tienda-cta__titulo">Ya puedes comprar en línea</h2>
+        <p class="tienda-cta__txt">Papelería, impresión comercial, lonas y diseño. Elige, paga con tarjeta y nosotros lo producimos.</p>
       </div>
+      <a href="tienda.html" class="btn tienda-cta__btn">Ir a la tienda</a>
     </div>
   </section>
-
-  <!-- Modal cotización -->
-  <div class="cot-modal" id="cotModal" hidden>
-    <div class="cot-modal__box" role="dialog" aria-modal="true" aria-labelledby="cotTitulo">
-      <button class="cot-modal__cerrar" id="cotCerrar" aria-label="Cerrar">×</button>
-      <h3 class="cot-modal__titulo" id="cotTitulo">Solicitar cotización</h3>
-
-      <form class="cot-modal__form" id="cotForm">
-        <input type="hidden" id="cotProducto">
-        <div class="form__field">
-          <input type="text" id="cotAsunto" class="form__input" placeholder=" " required>
-          <label for="cotAsunto" class="form__label">¿Qué necesitas? *</label>
-        </div>
-        <div class="dist__row-2">
-          <div class="form__field">
-            <input type="text" id="cotMedidas" class="form__input" placeholder=" ">
-            <label for="cotMedidas" class="form__label">Medidas (ej. 2×1 m)</label>
-          </div>
-          <div class="form__field">
-            <input type="number" id="cotCantidad" class="form__input" placeholder=" " min="1" value="1">
-            <label for="cotCantidad" class="form__label">Cantidad</label>
-          </div>
-        </div>
-        <div class="form__field">
-          <input type="text" id="cotNombre" class="form__input" placeholder=" " required>
-          <label for="cotNombre" class="form__label">Tu nombre *</label>
-        </div>
-        <div class="dist__row-2">
-          <div class="form__field">
-            <input type="email" id="cotEmail" class="form__input" placeholder=" ">
-            <label for="cotEmail" class="form__label">Correo</label>
-          </div>
-          <div class="form__field">
-            <input type="tel" id="cotTel" class="form__input" placeholder=" ">
-            <label for="cotTel" class="form__label">Teléfono</label>
-          </div>
-        </div>
-        <div class="form__field">
-          <textarea id="cotMensaje" class="form__input form__input--area" placeholder=" "></textarea>
-          <label for="cotMensaje" class="form__label">Detalles adicionales</label>
-        </div>
-
-        <p class="carrito__error" id="cotError" hidden></p>
-        <p class="cot-modal__ok" id="cotOk" hidden></p>
-        <button type="submit" class="btn btn--block" id="cotEnviar">Enviar solicitud</button>
-      </form>
-    </div>
-  </div>
 
   <!-- ========== DISTINGUIDO ========== -->
   <section class="distinguido" id="distinguido">
@@ -555,7 +460,12 @@
     </div>
     <div class="footer-bar">
       <div class="container footer-bar__inner">
-        <p>&copy; 2026 Print Express. Todos los derechos reservados.</p>
+        <nav class="pie-legal" aria-label="Enlaces legales">
+          <a href="quienes-somos.html">Quiénes somos</a>
+          <a href="aviso-de-privacidad.html">Aviso de privacidad</a>
+          <a href="terminos.html">Términos y condiciones</a>
+          <a href="envios-y-devoluciones.html">Envíos y devoluciones</a>
+        </nav>        <p>&copy; 2026 Print Express. Todos los derechos reservados.</p>
       </div>
     </div>
   </footer>
@@ -566,6 +476,5 @@
   </a>
 
   <script src="script.js"></script>
-  <script src="tienda.js"></script>
 </body>
 </html>

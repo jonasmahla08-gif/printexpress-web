@@ -74,6 +74,29 @@ cotizaciones, insumos y notas.
 Si agregas un campo interno a un producto (por ejemplo `costo`), **no** se expondrá:
 la vista `catalogo_publico` solo publica nombre, categoría, unidad y precio.
 
+### Zona de entrega
+
+Los productos **físicos** solo se pueden pagar si la entrega es en:
+
+> Cancún · Puerto Morelos · Leona Vicario · Alfredo V. Bonfil
+
+Los **digitales** (categorías `Diseno grafico` e `Invitaciones digitales`, 6 productos)
+se venden a todo México porque se entregan por correo.
+
+Para cambiar la lista de localidades edita **una sola línea**:
+`ZONAS_ENTREGA` en [`api/_lib.js`](api/_lib.js). Es la fuente de la verdad.
+`tienda.js` tiene una copia solo para habilitar el botón, y el `<select>` de
+[`tienda.html`](tienda.html) tiene las opciones visibles: si agregas una localidad,
+actualiza también esos dos.
+
+> El bloqueo real está en el servidor. Ocultar el botón no basta: cualquiera
+> puede mandar un POST directo a `/api/checkout`. Por eso `validaEntrega()`
+> rechaza el cobro antes de crear la sesión de Stripe.
+
+**Ojo con la clasificación:** no se puede usar la unidad `servicio` para saber si algo
+es digital. Hay servicios que son físicos (instalación de lonas, laminado de tarjetas).
+La regla va por **categoría**, definida en `CATEGORIAS_DIGITALES`.
+
 ### Qué se vende y qué se cotiza
 
 Se decide por la unidad del producto, no por una lista fija:
@@ -85,6 +108,25 @@ Se decide por la unidad del producto, no por una lista fija:
 Si cambias la unidad de un producto en tu suite, el sitio se ajusta solo.
 
 ---
+
+## Páginas legales
+
+Se agregaron cuatro: `quienes-somos`, `aviso-de-privacidad`, `terminos` y
+`envios-y-devoluciones`, enlazadas desde el pie de todas las páginas.
+
+> **No soy abogado y esto no es asesoría legal.** Están redactadas con tus datos
+> reales y siguiendo lo que pide la LFPDPPP, pero **revísalas con un abogado**
+> antes de darlas por definitivas, sobre todo el Aviso de Privacidad.
+
+Antes de publicarlas conviene que completes:
+
+1. **Razón social y RFC** si facturas. Hoy solo aparece el nombre comercial
+   "Print Express".
+2. **Confirma la zona de entrega.** Puse las tres localidades que mencionaste más
+   Alfredo V. Bonfil (está sobre la misma carretera, entre Cancún y Leona Vicario).
+   Si "alrededores" incluye Playa del Carmen u otra, dime y la agrego.
+3. **Verifica los tiempos de producción** que puse en Envíos (2–5 días hábiles
+   para papelería, 3–7 para diseño). Son estimados razonables, pero son tu operación.
 
 ## Pendientes recomendados
 
