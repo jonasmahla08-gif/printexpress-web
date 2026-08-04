@@ -204,6 +204,7 @@
           <div>
             <h3 class="dist__client-name" id="distClientName">¡Hola, Cliente!</h3>
             <span class="dist__member-badge">✦ Miembro Distinguido</span>
+            <span class="dist__client-num" id="distClientNum"></span>
           </div>
         </div>
         <div class="dist__db-grid">
@@ -293,13 +294,26 @@
           </button>
 
           <div id="distAdminClientInfo" hidden>
-            <div class="dist__admin-client-row">
-              <span class="dist__avatar" id="distAdminAvatar">?</span>
-              <div>
-                <strong class="dist__admin-cname" id="distAdminClientName">—</strong>
-                <code class="dist__uid" id="distAdminUID"></code>
+            <div class="nfc-card" id="distAdminCard">
+              <div class="nfc-card__sheen" aria-hidden="true"></div>
+              <div class="nfc-card__top">
+                <span class="nfc-card__brand">Print Express</span>
+                <svg class="nfc-card__wave" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="32" r="3" fill="currentColor"/>
+                  <path d="M8 26a8 8 0 0 1 8 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M8 20a14 14 0 0 1 14 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+                  <path d="M8 14a20 20 0 0 1 20 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".3"/>
+                </svg>
               </div>
+              <span class="nfc-card__chip" aria-hidden="true"></span>
+              <div class="nfc-card__bottom">
+                <span class="nfc-card__num-label">N.º de cliente</span>
+                <span class="nfc-card__num" id="distAdminClientNum">—</span>
+                <span class="nfc-card__name" id="distAdminClientName">—</span>
+              </div>
+              <span class="nfc-card__tier">✦ DISTINGUIDO ✦</span>
             </div>
+            <code class="dist__uid" id="distAdminUID"></code>
 
             <div class="dist__approval-bar" id="distApprovalBar">
               <span class="dist__approval-status" id="distApprovalStatus">● Pendiente</span>

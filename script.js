@@ -184,9 +184,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const PIN_KEY = 'pe_admin_pin';
     const DEFAULT_PIN = '4321';
 
-    function db()        { return JSON.parse(localStorage.getItem(STORE) || '{"cards":{}}'); }
+    function db()        { return JSON.parse(localStorage.getItem(STORE) || '{"cards":{},"counter":0}'); }
     function save(data)  { localStorage.setItem(STORE, JSON.stringify(data)); }
     function adminPin()  { return localStorage.getItem(PIN_KEY) || DEFAULT_PIN; }
+
+    // Returns the card's client number, assigning one if it doesn't have it yet
+    function clientNumber(uid) {
+      const data = db();
+      const card = data.cards[uid];
+      if (!card) return '—';
+      if (!card.clientNumber) {
+        data.counter = (data.counter || 0) + 1;
+        card.clientNumber = 'PE-' + String(data.counter).padStart(4, '0');
+        save(data);
+      }
+      return card.clientNumber;
+    }
 
     let currentUID = null;
 
@@ -250,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = card.name || 'Cliente';
       document.getElementById('distClientName').textContent = '¡Hola, ' + name + '!';
       document.getElementById('distAvatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('distClientNum').textContent = card.clientNumber ? 'N.º ' + card.clientNumber : '';
 
       const freeList  = document.getElementById('distFreeList');
       const noFree    = document.getElementById('distNoFree');
@@ -294,8 +308,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.getElementById('distRegNombre').value.trim();
       if (!name || !currentUID) return;
       const data = db();
+      data.counter = (data.counter || 0) + 1;
       data.cards[currentUID] = {
         name,
+        clientNumber: 'PE-' + String(data.counter).padStart(4, '0'),
         email: document.getElementById('distRegEmail').value.trim(),
         phone: document.getElementById('distRegTel').value.trim(),
         registeredAt: new Date().toISOString().slice(0, 10),
@@ -349,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const card  = data.cards[uid];
         const name  = card ? card.name : '(Tarjeta no registrada)';
         document.getElementById('distAdminClientName').textContent = name;
-        document.getElementById('distAdminAvatar').textContent = card ? name.charAt(0).toUpperCase() : '?';
+        document.getElementById('distAdminClientNum').textContent = card ? clientNumber(uid) : '— — — —';
         document.getElementById('distAdminUID').textContent = uid;
         document.getElementById('distAdminClientInfo').hidden = false;
         renderAdminLists(uid);
