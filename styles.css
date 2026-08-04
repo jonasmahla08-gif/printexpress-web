@@ -186,8 +186,55 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .footer-bar{margin-top:var(--s-lg);padding:var(--s-sm) 0;border-top:1px solid rgba(255,255,255,.06);text-align:center}
 .footer-bar p{font-size:.78rem;color:rgba(255,255,255,.28)}
 
+/* ========== FRANJA DE NOVEDAD ========== */
+.franja{background:var(--black);color:var(--white);padding:11px 0;border-bottom:3px solid var(--yellow)}
+.franja__inner{display:flex;align-items:center;justify-content:center;gap:10px 28px;flex-wrap:wrap;text-align:center}
+.franja__item{font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:9px}
+.franja__item--cobertura{color:rgba(255,255,255,.72)}
+.franja__item--cobertura strong{color:var(--yellow)}
+.franja__pin{background:var(--yellow);color:var(--black);font-family:var(--ff-heading);font-weight:900;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:30px}
+@media(max-width:600px){
+  .franja__inner{flex-direction:column;gap:7px}
+  .franja__item{font-size:.74rem;line-height:1.35;justify-content:center}
+}
+
+/* ========== BANNER: SITIOS WEB ========== */
+.banner-web{background:var(--black);padding:var(--s-lg) 0;overflow:hidden}
+.banner-web__inner{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--s-md);align-items:center}
+.banner-web__titulo{margin-bottom:10px}
+.banner-web__txt{color:rgba(255,255,255,.62);max-width:520px;font-size:.95rem;line-height:1.65;margin-bottom:var(--s-sm)}
+.banner-web__lista{list-style:none;padding:0;margin:0 0 var(--s-md);display:flex;flex-direction:column;gap:9px}
+.banner-web__lista li{position:relative;padding-left:26px;font-size:.9rem;color:rgba(255,255,255,.82)}
+.banner-web__lista li::before{content:"→";position:absolute;left:0;color:var(--yellow);font-weight:900}
+.banner-web__lista strong{color:var(--white)}
+.banner-web__acciones{display:flex;gap:12px;flex-wrap:wrap}
+/* Ventana de navegador dibujada con CSS: sin imagen que cargar */
+.banner-web__marco{display:flex;justify-content:center}
+.banner-web__ventana{width:100%;max-width:380px;aspect-ratio:4/3;background:linear-gradient(150deg,#242424,#141414);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.banner-web__puntos{display:flex;gap:6px;margin-bottom:12px}
+.banner-web__puntos i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18)}
+.banner-web__puntos i:first-child{background:var(--yellow)}
+.banner-web__barra{height:9px;width:62%;border-radius:6px;background:rgba(255,255,255,.14);margin-bottom:14px}
+.banner-web__bloque{height:38%;border-radius:10px;background:linear-gradient(120deg,var(--yellow),rgba(255,229,0,.35));margin-bottom:14px}
+.banner-web__filas{display:flex;flex-direction:column;gap:8px}
+.banner-web__filas span{height:8px;border-radius:5px;background:rgba(255,255,255,.12)}
+.banner-web__filas span:nth-child(2){width:80%}
+.banner-web__filas span:nth-child(3){width:55%}
+@media(max-width:860px){
+  .banner-web__inner{grid-template-columns:1fr}
+  .banner-web__marco{order:-1}
+  .banner-web__ventana{max-width:320px}
+}
+@media(max-width:480px){
+  .banner-web{padding:var(--s-md) 0}
+  .banner-web__acciones{flex-direction:column}
+  .banner-web__acciones .btn{width:100%;justify-content:center}
+  .banner-web__ventana{max-width:100%;aspect-ratio:16/10}
+}
+
 /* ========== TIENDA: invitacion en la portada ========== */
 .tienda-cta{padding:var(--s-lg) 0;background:var(--yellow);position:relative;overflow:hidden}
+.tienda-cta .section-title{margin-bottom:0}
 .tienda-cta__inner{display:flex;align-items:center;justify-content:space-between;gap:var(--s-md);flex-wrap:wrap}
 .tienda-cta .section-tag{color:rgba(26,26,26,.55)}
 .tienda-cta__titulo{margin-bottom:8px}
