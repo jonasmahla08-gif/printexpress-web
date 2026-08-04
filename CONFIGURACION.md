@@ -42,16 +42,31 @@ aparezca en tu panel en la fase *Preimpresión*. Cuando funcione, cambia a las c
 ## Cómo funciona
 
 ```
-Cliente en printexpressweb.vercel.app
-  │
-  ├─ Ve el catálogo ──────► Supabase (solo lectura de productos activos)
-  │
-  ├─ Compra ──► /api/checkout ──► Stripe ──► /api/stripe-webhook ──► tabla `pedidos`
-  │                                                                  fase: preimpresion
-  │
-  └─ Cotiza ──► /api/cotizacion ─────────────────────────────────► tabla `cotizaciones`
-                                                                    estado: borrador
+/tienda   catálogo + carrito ◄──── Supabase (lectura de productos activos)
+   │
+   └─ "Continuar al pago"
+        │
+/pago    datos, entrega y cobro
+   │
+   ├─ /api/checkout ──► Stripe ──► /api/stripe-webhook ──► tabla `pedidos`
+   │                                                       fase: preimpresion
+   └─ vuelve a /tienda?pago=ok   (o /pago?pago=cancelado)
+
+Cotizar ──► /api/cotizacion ───────────────────────────► tabla `cotizaciones`
+                                                          estado: borrador
 ```
+
+### Páginas
+
+| URL | Qué hace |
+|---|---|
+| `/` | Portada, con banner que lleva a la tienda |
+| `/tienda` | Catálogo y carrito. El carrito solo resume: no cobra |
+| `/pago` | Datos del cliente, entrega y botón de pago |
+
+El carrito se guarda en el navegador (`localStorage`), así que sobrevive
+al cambio de página. **Se vacía únicamente al volver con `pago=ok`**: si el
+cliente cancela en Stripe, encuentra su pedido intacto.
 
 ### Decisiones de seguridad
 

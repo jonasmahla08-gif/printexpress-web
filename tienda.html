@@ -60,53 +60,14 @@
           <p class="carrito__vacio" id="carritoVacio">Aún no has agregado nada.</p>
           <ul class="carrito__lista" id="carritoLista"></ul>
 
-          <div class="carrito__total-row">
-            <span>Total</span>
-            <strong id="carritoTotal">$0</strong>
+          <div id="carritoPie" hidden>
+            <div class="carrito__total-row">
+              <span>Total</span>
+              <strong id="carritoTotal">$0</strong>
+            </div>
+            <a href="pago.html" class="btn btn--block carrito__ir">Continuar al pago</a>
           </div>
 
-          <div class="carrito__form">
-            <div class="form__field">
-              <input type="text" id="checkoutNombre" class="form__input" placeholder=" " required>
-              <label for="checkoutNombre" class="form__label">Nombre *</label>
-            </div>
-            <div class="form__field">
-              <input type="email" id="checkoutEmail" class="form__input" placeholder=" ">
-              <label for="checkoutEmail" class="form__label">Correo</label>
-            </div>
-            <div class="form__field">
-              <input type="tel" id="checkoutTel" class="form__input" placeholder=" ">
-              <label for="checkoutTel" class="form__label">Teléfono</label>
-            </div>
-            <!-- Solo aparece si el carrito lleva algo fisico -->
-            <div id="bloqueEntrega" hidden>
-              <div class="form__field">
-                <label for="checkoutLocalidad" class="form__label form__label--select">Localidad de entrega *</label>
-                <select id="checkoutLocalidad" class="form__select">
-                  <option value="">Elige tu localidad…</option>
-                  <option value="Cancún">Cancún</option>
-                  <option value="Puerto Morelos">Puerto Morelos</option>
-                  <option value="Leona Vicario">Leona Vicario</option>
-                  <option value="Alfredo V. Bonfil">Alfredo V. Bonfil</option>
-                  <option value="__fuera__">Otra localidad</option>
-                </select>
-              </div>
-              <div class="form__field">
-                <textarea id="checkoutDireccion" class="form__input form__input--area" placeholder=" "></textarea>
-                <label for="checkoutDireccion" class="form__label">Dirección de entrega *</label>
-              </div>
-            </div>
-
-            <div class="form__field">
-              <textarea id="checkoutNotas" class="form__input form__input--area" placeholder=" "></textarea>
-              <label for="checkoutNotas" class="form__label">Detalles del trabajo</label>
-            </div>
-          </div>
-
-          <p class="zona-aviso" id="zonaAviso" hidden></p>
-          <p class="carrito__error" id="checkoutError" hidden></p>
-          <button class="btn btn--block" id="btnPagar" disabled>Pagar con tarjeta</button>
-          <p class="carrito__nota">Pago seguro con Stripe. No guardamos datos de tu tarjeta.</p>
           <button class="dist__subtle-btn" id="btnCotizarLibre">¿Necesitas algo distinto? Pide una cotización</button>
         </aside>
       </div>
@@ -193,6 +154,7 @@
   </a>
 
   <script src="script.js"></script>
+  <script src="tienda-comun.js"></script>
   <script src="tienda.js"></script>
 </body>
 </html>

@@ -44,7 +44,7 @@ export default async function handler(req, res) {
         }
       })),
       success_url: `${origen}/tienda?pago=ok&sesion={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origen}/tienda?pago=cancelado`,
+      cancel_url: `${origen}/pago?pago=cancelado`,
       // El webhook usa esto para crear el pedido ya con el pago confirmado.
       metadata: {
         nombre: contacto.nombre,

@@ -1,0 +1,185 @@
+/* ==============================================
+   PRINT EXPRESS — Pagina de pago
+   Resumen del pedido, datos de entrega y cobro con Stripe
+   ============================================== */
+(() => {
+  const { money, esDigital, ZONAS_ENTREGA, cargarCatalogo, detallarCarrito,
+          leerCarrito, guardarCarrito, $ } = window.PE;
+
+  let catalogo = [];
+  let pedido = null;   // resultado de detallarCarrito
+
+  /* ---------- Arranque ---------- */
+  async function iniciar() {
+    // Si el carrito esta vacio no tiene caso cargar nada.
+    if (!Object.keys(leerCarrito()).length) return mostrarVacio();
+
+    try {
+      catalogo = await cargarCatalogo();
+    } catch (e) {
+      console.error('[pago]', e);
+      $('pagoCargando').textContent =
+        'No pudimos cargar tu pedido. Revisa tu conexión y recarga la página.';
+      return;
+    }
+
+    pedido = detallarCarrito(catalogo);
+    if (!pedido.piezas) return mostrarVacio();
+
+    $('pagoCargando').hidden = true;
+    $('pagoGrid').hidden = false;
+
+    // Si el pedido es solo digital, el paso de entrega no existe:
+    // se renumera "Indicaciones" para que la secuencia no salte.
+    $('bloqueEntrega').hidden = !pedido.requiereEntrega;
+    $('numNotas').textContent = pedido.requiereEntrega ? '3' : '2';
+
+    pintarResumen();
+    revisarEntrega();
+  }
+
+  function mostrarVacio() {
+    $('pagoCargando').hidden = true;
+    $('pagoGrid').hidden = true;
+    $('pagoVacio').hidden = false;
+  }
+
+  /* ---------- Resumen ---------- */
+  function pintarResumen() {
+    const lista = $('pagoLista');
+    lista.innerHTML = '';
+
+    pedido.lineas.forEach(l => {
+      const li = document.createElement('li');
+      li.className = 'pago-linea';
+      li.innerHTML = `
+        <div class="pago-linea__info">
+          <strong>${l.nombre}</strong>
+          <small>${money(l.precio)} × ${l.cantidad}${esDigital(l) ? ' · Digital' : ''}</small>
+        </div>
+        <div class="pago-linea__der">
+          <span class="pago-linea__importe">${money(l.importe)}</span>
+          <button class="pago-linea__quitar" data-id="${l.id}" aria-label="Quitar ${l.nombre}">Quitar</button>
+        </div>`;
+
+      li.querySelector('.pago-linea__quitar').addEventListener('click', () => {
+        const c = leerCarrito();
+        delete c[l.id];
+        guardarCarrito(c);
+        pedido = detallarCarrito(catalogo);
+        if (!pedido.piezas) return mostrarVacio();
+        $('bloqueEntrega').hidden = !pedido.requiereEntrega;
+        $('numNotas').textContent = pedido.requiereEntrega ? '3' : '2';
+        pintarResumen();
+        revisarEntrega();
+      });
+
+      lista.appendChild(li);
+    });
+
+    $('pagoSubtotal').textContent = money(pedido.total);
+    $('pagoTotal').textContent = money(pedido.total);
+    $('pagoEnvio').textContent = pedido.requiereEntrega
+      ? 'Incluida en zona'
+      : 'Por correo';
+  }
+
+  /* ---------- Zona de cobertura ---------- */
+  function revisarEntrega() {
+    const aviso = $('zonaAviso');
+    const btn = $('btnPagar');
+
+    if (!pedido.requiereEntrega) {
+      aviso.className = 'zona-aviso zona-aviso--ok';
+      aviso.textContent = '✓ Pedido digital: lo entregamos por correo a todo México.';
+      aviso.hidden = false;
+      btn.disabled = false;
+      return;
+    }
+
+    const loc = $('checkoutLocalidad').value;
+    if (!loc) {
+      aviso.className = 'zona-aviso';
+      aviso.textContent = 'Elige tu localidad de entrega para continuar.';
+      aviso.hidden = false;
+      btn.disabled = true;
+      return;
+    }
+
+    if (!ZONAS_ENTREGA.includes(loc)) {
+      aviso.className = 'zona-aviso zona-aviso--bloqueo';
+      aviso.innerHTML =
+        'Todavía no entregamos productos físicos fuera de ' + ZONAS_ENTREGA.join(', ') + '.<br>' +
+        '<a href="https://wa.me/529981005174?text=Hola,%20quiero%20un%20env%C3%ADo%20fuera%20de%20su%20zona" ' +
+        'target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y buscamos una opción de envío, ' +
+        'o deja solo los productos digitales.';
+      aviso.hidden = false;
+      btn.disabled = true;
+      return;
+    }
+
+    aviso.className = 'zona-aviso zona-aviso--ok';
+    aviso.textContent = `✓ Entregamos en ${loc}.`;
+    aviso.hidden = false;
+    btn.disabled = false;
+  }
+
+  /* ---------- Cobro ---------- */
+  async function pagar() {
+    const err = $('checkoutError');
+    const btn = $('btnPagar');
+    err.hidden = true;
+
+    const nombre = $('checkoutNombre').value.trim();
+    const email = $('checkoutEmail').value.trim();
+    const telefono = $('checkoutTel').value.trim();
+
+    const falla = msg => { err.textContent = msg; err.hidden = false;
+                           err.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+
+    if (nombre.length < 2) return falla('Ingresa tu nombre.');
+    if (!email && !telefono) return falla('Deja un correo o teléfono para contactarte.');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return falla('El correo no es válido.');
+
+    const localidad = pedido.requiereEntrega ? $('checkoutLocalidad').value : '';
+    const direccion = pedido.requiereEntrega ? $('checkoutDireccion').value.trim() : '';
+
+    if (pedido.requiereEntrega) {
+      if (!ZONAS_ENTREGA.includes(localidad)) {
+        return falla('Elige una localidad dentro de nuestra zona de entrega.');
+      }
+      if (direccion.length < 8) return falla('Escribe la dirección de entrega.');
+    }
+
+    const items = pedido.lineas.map(l => ({ id: l.id, cantidad: l.cantidad }));
+
+    btn.disabled = true;
+    btn.textContent = 'Conectando con Stripe…';
+    try {
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items, nombre, email, telefono, localidad, direccion,
+          notas: $('checkoutNotas').value.trim()
+        })
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'No se pudo iniciar el pago.');
+      // El carrito se limpia al volver con pago=ok, no antes:
+      // si el cliente cancela, no queremos que pierda su pedido.
+      window.location.href = data.url;
+    } catch (e) {
+      falla(e.message);
+      btn.disabled = false;
+      btn.textContent = 'Pagar con tarjeta';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!$('pagoGrid')) return;
+    $('btnPagar').addEventListener('click', pagar);
+    $('checkoutLocalidad').addEventListener('change', revisarEntrega);
+    iniciar();
+  });
+})();

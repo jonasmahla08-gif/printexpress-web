@@ -247,12 +247,17 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .prod__unidad{font-size:.72rem;color:var(--gray-500)}
 .prod__btn{width:100%;padding:11px 18px;font-size:.75rem}
 
-/* Carrito */
-.carrito{position:sticky;top:96px;background:var(--black);color:var(--white);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:14px}
+/* Carrito compacto: es un resumen, el cobro ocurre en pago.html */
+.carrito{position:sticky;top:96px;background:var(--black);color:var(--white);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 120px)}
+.carrito__ir{margin-top:12px}
 .carrito__titulo{font-family:var(--ff-heading);font-weight:900;font-size:1.05rem;display:flex;align-items:center;gap:10px}
 .carrito__badge{background:var(--yellow);color:var(--black);font-size:.72rem;min-width:22px;height:22px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
 .carrito__vacio{color:rgba(255,255,255,.4);font-size:.85rem}
-.carrito__lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;max-height:230px;overflow-y:auto}
+/* La lista es lo unico que crece: se lleva el scroll y el resto queda fijo */
+.carrito__lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.carrito__lista::-webkit-scrollbar{width:6px}
+.carrito__lista::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:10px}
+.carrito__lista::-webkit-scrollbar-track{background:transparent}
 .carrito__item{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}
 .carrito__info strong{display:block;font-size:.8rem;font-weight:600;line-height:1.3}
 .carrito__info small{color:rgba(255,255,255,.4);font-size:.7rem}
@@ -271,6 +276,72 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .zona-aviso--bloqueo{background:rgba(252,129,129,.1);color:#fca5a5}
 .prod__badge{display:inline-block;font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:20px;background:var(--black);color:var(--yellow);align-self:flex-start}
 .carrito__nota{font-size:.68rem;color:rgba(255,255,255,.35);text-align:center}
+
+/* ========== PAGINA DE PAGO ========== */
+.pago-pag{padding:calc(72px + var(--s-md)) 0 var(--s-lg);background:var(--gray-50);min-height:70vh}
+.pago-pag__titulo{font-family:var(--ff-heading);font-weight:900;font-size:clamp(1.7rem,4vw,2.4rem);color:var(--black);margin-bottom:var(--s-md)}
+
+.pago-vacio{background:var(--white);border-radius:var(--radius);padding:var(--s-lg) var(--s-md);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--s-sm)}
+.pago-vacio__txt{color:var(--gray-500)}
+
+.pago-grid{display:grid;grid-template-columns:1fr 380px;gap:var(--s-md);align-items:start}
+
+.pago-col{display:flex;flex-direction:column;gap:var(--s-sm)}
+.pago-bloque{background:var(--white);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:14px}
+.pago-bloque__titulo{display:flex;align-items:center;gap:10px;font-family:var(--ff-heading);font-weight:900;font-size:1rem;color:var(--black)}
+.pago-num{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:var(--black);color:var(--yellow);font-size:.78rem;display:inline-flex;align-items:center;justify-content:center}
+.pago-ayuda{font-size:.78rem;color:var(--gray-500);line-height:1.5}
+
+/* Los campos van sobre fondo claro en esta pagina */
+.pago-bloque .form__input,
+.pago-bloque .form__select{background:var(--gray-50);border-color:var(--gray-100);color:var(--black)}
+.pago-bloque .form__input:focus,
+.pago-bloque .form__select:focus{border-color:var(--yellow);background:var(--white)}
+.pago-bloque .form__label{color:var(--gray-500)}
+.pago-bloque .form__input:focus~.form__label,
+.pago-bloque .form__input:not(:placeholder-shown)~.form__label{background:var(--white);color:var(--gray-700)}
+.pago-bloque .form__label--select{color:var(--gray-700)}
+.pago-bloque .form__select option{background:var(--white);color:var(--black)}
+
+.pago-resumen{position:sticky;top:96px;background:var(--black);color:var(--white);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:14px}
+.pago-resumen__titulo{font-family:var(--ff-heading);font-weight:900;font-size:1.05rem}
+.pago-lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.pago-lista::-webkit-scrollbar{width:6px}
+.pago-lista::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:10px}
+.pago-linea{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pago-linea:last-child{border-bottom:none;padding-bottom:0}
+.pago-linea__info strong{display:block;font-size:.82rem;font-weight:600;line-height:1.35}
+.pago-linea__info small{color:rgba(255,255,255,.4);font-size:.72rem}
+.pago-linea__der{text-align:right;flex-shrink:0}
+.pago-linea__importe{display:block;font-family:var(--ff-heading);font-weight:700;font-size:.85rem;color:var(--yellow)}
+.pago-linea__quitar{background:none;border:none;color:rgba(255,255,255,.3);font-size:.68rem;text-decoration:underline;cursor:pointer;padding:2px 0;transition:var(--ease)}
+.pago-linea__quitar:hover{color:#fca5a5}
+
+.pago-totales{display:flex;flex-direction:column;gap:7px;padding-top:14px;border-top:2px solid rgba(255,255,255,.1)}
+.pago-totales__fila{display:flex;justify-content:space-between;font-size:.83rem;color:rgba(255,255,255,.6)}
+.pago-totales__fila--envio span:last-child{color:var(--yellow);font-size:.78rem}
+.pago-totales__fila--total{padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-family:var(--ff-heading)}
+.pago-totales__fila--total span{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.pago-totales__fila--total strong{font-size:1.5rem;font-weight:900;color:var(--yellow)}
+
+.pago-seguro{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.7rem;color:rgba(255,255,255,.4);text-align:center}
+.pago-seguro svg{flex-shrink:0}
+.pago-volver{display:block;text-align:center;font-size:.78rem;color:rgba(255,255,255,.45);text-decoration:underline;transition:var(--ease)}
+.pago-volver:hover{color:var(--yellow)}
+.pago-legal{font-size:.68rem;line-height:1.6;color:rgba(255,255,255,.32);text-align:center;padding-top:10px;border-top:1px solid rgba(255,255,255,.06)}
+.pago-legal a{color:rgba(255,255,255,.5);text-decoration:underline}
+.pago-legal a:hover{color:var(--yellow)}
+.zona-aviso a{color:inherit;text-decoration:underline;font-weight:600}
+
+@media(max-width:900px){
+  .pago-grid{grid-template-columns:1fr}
+  .pago-resumen{position:static;order:-1}
+  .pago-lista{max-height:none}
+}
+@media(max-width:480px){
+  .pago-bloque{padding:18px}
+  .pago-resumen{padding:18px}
+}
 
 /* Modal cotizacion */
 .cot-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
