@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# La pagina de pago no aporta nada en buscadores y puede llevar
+# datos del pedido en la URL al volver de Stripe.
+Disallow: /pago
+Disallow: /api/
+
+Sitemap: https://printexpressweb.vercel.app/sitemap.xml

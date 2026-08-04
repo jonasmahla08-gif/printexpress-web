@@ -143,6 +143,48 @@ Antes de publicarlas conviene que completes:
 3. **Verifica los tiempos de producción** que puse en Envíos (2–5 días hábiles
    para papelería, 3–7 para diseño). Son estimados razonables, pero son tu operación.
 
+## Estado verificado en producción
+
+Probado el 3 de agosto de 2026 contra `printexpressweb.vercel.app`:
+
+| Comprobación | Resultado |
+|---|---|
+| `/tienda` carga los 45 productos desde Supabase | ✅ |
+| 5 productos por m² muestran "Cotizar", 6 digitales llevan distintivo | ✅ |
+| `/pago` responde y muestra estado vacío sin carrito | ✅ |
+| `/api/cotizacion` crea la cotización con folio real | ✅ (fila de prueba borrada) |
+| `/api/stripe-webhook` existe y rechaza firmas inválidas | ✅ |
+| `robots.txt` y `sitemap.xml` | ✅ |
+
+**Bloqueo de zona probado saltándose el navegador**, con POST directo a la API:
+
+| Intento | Respuesta |
+|---|---|
+| Producto físico a Mérida | 400 rechazado |
+| Producto físico sin localidad | 400 rechazado |
+| Producto físico sin dirección | 400 rechazado |
+| Producto por m² (requiere cotización) | 400 rechazado |
+| Producto inexistente | 400 rechazado |
+| Cantidad de 99 999 | 400 rechazado |
+| Solo digital, sin dirección | 200 permitido |
+| Físico en zona, datos completos | 200 permitido |
+
+### Lo único que falta probar
+
+**Una compra real en modo prueba.** No puedo hacerla yo porque implica capturar
+datos de tarjeta. Hazla tú con la tarjeta `4242 4242 4242 4242`, cualquier fecha
+futura y cualquier CVC.
+
+Lo que confirma esa prueba y ninguna otra puede: que el webhook **valide la firma
+de un evento real de Stripe** y cree el pedido. Verifiqué que el endpoint responde
+y que recibe el cuerpo sin alterar, pero la firma solo se puede comprobar con un
+evento auténtico.
+
+> Si tras pagar el pedido **no aparece** en tu suite, revisa
+> Stripe → Developers → Webhooks → tu endpoint → pestaña de intentos.
+> Ahí verás el error exacto. Lo más común es que `STRIPE_WEBHOOK_SECRET`
+> no corresponda al endpoint.
+
 ## Pendientes recomendados
 
 1. **Protección de contraseñas filtradas** (Supabase → Auth → Passwords). Está apagada.
