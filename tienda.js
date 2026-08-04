@@ -54,7 +54,7 @@
       art.innerHTML = `
         <span class="prod__cat">${p.categoria}</span>
         ${esDigital(p) ? '<span class="prod__badge">Digital · todo México</span>' : ''}
-        <h3 class="prod__nombre">${p.nombre}</h3>
+        <a class="prod__nombre prod__link" href="producto.html?id=${encodeURIComponent(p.id)}">${p.nombre}</a>
         <div class="prod__pie">
           <div class="prod__precio-wrap">
             <span class="prod__precio">${money(p.precio)}</span>
@@ -232,6 +232,13 @@
     $('btnCotizarLibre').addEventListener('click', () => abrirCotizacion(null));
 
     avisoPago();
-    iniciar();
+    iniciar().then(() => {
+      // La ficha manda aqui con ?cotizar= cuando el producto es por m2.
+      const pedir = new URLSearchParams(location.search).get('cotizar');
+      if (!pedir) return;
+      const p = catalogo.find(x => x.id === pedir);
+      if (p) abrirCotizacion(p);
+      history.replaceState({}, '', location.pathname);
+    });
   });
 })();

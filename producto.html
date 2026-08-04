@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producto — Print Express</title>
+  <meta name="description" content="Ficha de producto de Print Express: qué incluye, tiempo de entrega y precio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html" class="header__logo"><img src="logo.png" alt="Print Express"></a>
+      <nav class="header__nav" id="mainNav">
+        <a href="index.html#servicios" class="header__link">Servicios</a>
+        <a href="tienda.html" class="header__link">Tienda</a>
+        <a href="index.html#portafolio" class="header__link">Portafolio</a>
+        <a href="index.html#contacto" class="header__link">Contacto</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="ficha">
+    <div class="container">
+      <nav class="miga" aria-label="Ruta">
+        <a href="index.html">Inicio</a><span aria-hidden="true">›</span>
+        <a href="tienda.html">Tienda</a><span aria-hidden="true">›</span>
+        <span id="migaNombre">Producto</span>
+      </nav>
+
+      <p class="tienda__cargando" id="fichaCargando">Cargando producto…</p>
+      <p class="tienda__error" id="fichaError" hidden></p>
+
+      <div class="ficha__grid" id="fichaGrid" hidden>
+        <div class="ficha__media">
+          <div class="ficha__img" id="fichaImg"><span id="fichaInicial"></span></div>
+        </div>
+
+        <div class="ficha__info">
+          <p class="ficha__cat"><span id="fichaCategoria"></span> · <code id="fichaSku"></code></p>
+          <h1 class="ficha__nombre" id="fichaNombre"></h1>
+          <p class="ficha__corta" id="fichaCorta"></p>
+
+          <div class="ficha__precio-caja">
+            <div>
+              <span class="ficha__precio" id="fichaPrecio"></span>
+              <span class="ficha__unidad" id="fichaUnidad"></span>
+            </div>
+            <span class="prod__badge" id="fichaDigital" hidden>Digital · todo México</span>
+          </div>
+
+          <div class="ficha__acciones">
+            <div class="ficha__cant" id="fichaCantWrap">
+              <button class="carrito__mas-menos" id="fichaMenos" aria-label="Quitar uno">−</button>
+              <span class="carrito__cant" id="fichaCant">1</span>
+              <button class="carrito__mas-menos" id="fichaMas" aria-label="Agregar uno">+</button>
+            </div>
+            <button class="btn" id="fichaAgregar">Agregar al pedido</button>
+            <a href="tienda.html" class="btn btn--outline">Seguir viendo</a>
+          </div>
+          <p class="ficha__aviso" id="fichaAviso" hidden></p>
+
+          <div class="ficha__bloque" id="fichaIncluyeBloque" hidden>
+            <h2 class="ficha__h2">Qué incluye</h2>
+            <ul class="ficha__incluye" id="fichaIncluye"></ul>
+          </div>
+
+          <div class="ficha__bloque" id="fichaDescBloque" hidden>
+            <h2 class="ficha__h2">Descripción</h2>
+            <p class="ficha__desc" id="fichaDesc"></p>
+          </div>
+
+          <dl class="ficha__datos">
+            <div id="fichaEntregaWrap" hidden>
+              <dt>Tiempo de entrega</dt><dd id="fichaEntrega"></dd>
+            </div>
+            <div>
+              <dt>Se vende por</dt><dd id="fichaVendePor"></dd>
+            </div>
+          </dl>
+
+          <p class="ficha__nota" id="fichaNota" hidden></p>
+        </div>
+      </div>
+
+      <section class="ficha__relacionados" id="relacionadosBloque" hidden>
+        <h2 class="section-title">También de <span id="relCategoria"></span></h2>
+        <div class="tienda__grid" id="relacionados"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="contacto contacto--mini">
+    <div class="footer-bar" style="margin-top:0">
+      <div class="container footer-bar__inner">
+        <nav class="pie-legal" aria-label="Enlaces legales">
+          <a href="quienes-somos.html">Quiénes somos</a>
+          <a href="aviso-de-privacidad.html">Aviso de privacidad</a>
+          <a href="terminos.html">Términos y condiciones</a>
+          <a href="envios-y-devoluciones.html">Envíos y devoluciones</a>
+        </nav>
+        <p>&copy; 2026 Print Express. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/529981005174" target="_blank" rel="noopener" class="fab-wa" aria-label="WhatsApp">
+    <svg viewBox="0 0 32 32" fill="#1A1A1A"><path d="M16 2.667A13.26 13.26 0 002.67 15.937a13.16 13.16 0 001.804 6.66L2.667 29.333l6.948-1.822A13.27 13.27 0 0016 29.3 13.27 13.27 0 0029.333 16 13.27 13.27 0 0016 2.667zm0 24.266a10.93 10.93 0 01-5.573-1.522l-.4-.237-4.14 1.086 1.105-4.04-.26-.414A10.88 10.88 0 015.057 16 10.94 10.94 0 0116 5.067 10.94 10.94 0 0126.95 16 10.95 10.95 0 0116 26.933zm6.003-8.193c-.33-.165-1.95-.962-2.253-1.072-.302-.11-.523-.165-.743.165-.22.33-.854 1.072-1.046 1.293-.193.22-.385.248-.715.083-.33-.165-1.393-.514-2.654-1.637-.98-.875-1.643-1.954-1.835-2.284-.193-.33-.02-.508.145-.672.148-.148.33-.385.495-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.028-.578-.083-.165-.743-1.793-1.018-2.453-.268-.644-.54-.557-.743-.567l-.633-.011c-.22 0-.578.083-.88.413-.303.33-1.156 1.13-1.156 2.756 0 1.625 1.183 3.196 1.348 3.416.165.22 2.328 3.553 5.64 4.983.787.34 1.402.543 1.881.695.79.252 1.51.216 2.078.131.634-.095 1.95-.798 2.226-1.568.275-.77.275-1.43.193-1.568-.083-.138-.303-.22-.633-.385z"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+  <script src="tienda-comun.js"></script>
+  <script src="producto.js"></script>
+</body>
+</html>

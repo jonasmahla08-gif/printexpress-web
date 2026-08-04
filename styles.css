@@ -343,6 +343,48 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
   .pago-resumen{padding:18px}
 }
 
+/* ========== FICHA DE PRODUCTO ========== */
+.ficha{padding:calc(72px + var(--s-md)) 0 var(--s-lg);background:var(--gray-50);min-height:70vh}
+.ficha__grid{display:grid;grid-template-columns:minmax(0,380px) 1fr;gap:var(--s-md);align-items:start;background:var(--white);border-radius:var(--radius);padding:var(--s-md)}
+.ficha__img{aspect-ratio:1;border-radius:var(--radius);background:linear-gradient(135deg,var(--gray-100),var(--gray-50));display:flex;align-items:center;justify-content:center;font-family:var(--ff-heading);font-weight:900;font-size:5rem;color:var(--gray-300)}
+.ficha__cat{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-500);margin-bottom:6px}
+.ficha__cat code{font-family:monospace;letter-spacing:0}
+.ficha__nombre{font-family:var(--ff-heading);font-weight:900;font-size:clamp(1.4rem,3.5vw,2rem);color:var(--black);line-height:1.2;margin-bottom:10px}
+.ficha__corta{color:var(--gray-700);font-size:1rem;line-height:1.6;margin-bottom:var(--s-sm)}
+.ficha__precio-caja{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-top:2px solid var(--gray-100);border-bottom:2px solid var(--gray-100)}
+.ficha__precio{font-family:var(--ff-heading);font-weight:900;font-size:2rem;color:var(--black)}
+.ficha__unidad{font-size:.85rem;color:var(--gray-500);margin-left:4px}
+.ficha__acciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:var(--s-sm) 0}
+.ficha__cant{display:flex;align-items:center;gap:10px;background:var(--gray-50);border:2px solid var(--gray-100);border-radius:40px;padding:6px 12px}
+.ficha__cant .carrito__mas-menos{background:var(--gray-100);color:var(--black)}
+.ficha__cant .carrito__mas-menos:hover{background:var(--yellow)}
+.ficha__cant .carrito__cant{color:var(--black)}
+.ficha__aviso{font-size:.82rem;color:var(--gray-700);background:var(--gray-50);border-left:4px solid var(--yellow);padding:10px 14px;border-radius:var(--radius-sm)}
+.ficha__bloque{margin-top:var(--s-md)}
+.ficha__h2{font-family:var(--ff-heading);font-weight:900;font-size:1rem;color:var(--black);margin-bottom:10px}
+.ficha__incluye{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ficha__incluye li{position:relative;padding-left:24px;font-size:.9rem;color:var(--gray-700);line-height:1.5}
+.ficha__incluye li::before{content:"✓";position:absolute;left:0;top:0;color:var(--black);font-weight:900;background:var(--yellow);width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem}
+.ficha__desc{color:var(--gray-700);font-size:.93rem;line-height:1.7}
+.ficha__datos{display:grid;gap:10px;margin-top:var(--s-md);padding-top:var(--s-sm);border-top:2px solid var(--gray-100)}
+.ficha__datos dt{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-500)}
+.ficha__datos dd{font-size:.9rem;color:var(--black);font-weight:600;margin-top:2px}
+.ficha__nota{margin-top:var(--s-sm);font-size:.8rem;color:var(--gray-500);font-style:italic}
+.ficha__relacionados{margin-top:var(--s-lg)}
+.ficha__relacionados .section-title{font-size:clamp(1.2rem,3vw,1.6rem);margin-bottom:var(--s-sm)}
+.prod__link{color:var(--black);text-decoration:none;display:block}
+.prod__link:hover{text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:2px}
+.prod--enlace{cursor:pointer;text-decoration:none}
+@media(max-width:800px){
+  .ficha__grid{grid-template-columns:1fr;padding:var(--s-sm)}
+  .ficha__img{aspect-ratio:16/9;font-size:3.5rem}
+}
+@media(max-width:480px){
+  .ficha__acciones{flex-direction:column;align-items:stretch}
+  .ficha__acciones .btn,.ficha__cant{width:100%;justify-content:center}
+  .ficha__precio{font-size:1.6rem}
+}
+
 /* Modal cotizacion */
 .cot-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 .cot-modal__box{position:relative;background:var(--black);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:30px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}

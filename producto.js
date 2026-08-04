@@ -1,0 +1,162 @@
+/* ==============================================
+   PRINT EXPRESS — Ficha de producto
+   Carga el producto por id desde ?id= y arma la ficha
+   ============================================== */
+(() => {
+  const { money, esDigital, esCotizable, UNIDADES,
+          leerCarrito, guardarCarrito, cargarCatalogo, $ } = window.PE;
+
+  const UNIDAD_LARGA = {
+    pieza: 'pieza', ciento: 'ciento (100 piezas)',
+    servicio: 'servicio', m2: 'metro cuadrado',
+  };
+
+  let producto = null;
+  let cantidad = 1;
+
+  const fallar = msg => {
+    $('fichaCargando').hidden = true;
+    const e = $('fichaError');
+    e.innerHTML = `${msg} <a href="tienda.html">Volver a la tienda</a>`;
+    e.hidden = false;
+  };
+
+  async function iniciar() {
+    const id = new URLSearchParams(location.search).get('id');
+    if (!id) return fallar('No se indicó qué producto mostrar.');
+
+    let catalogo;
+    try {
+      catalogo = await cargarCatalogo();
+    } catch (e) {
+      console.error('[producto]', e);
+      return fallar('No pudimos cargar el producto en este momento.');
+    }
+
+    producto = catalogo.find(p => p.id === id);
+    if (!producto) return fallar('Este producto ya no está disponible.');
+
+    pintar();
+    pintarRelacionados(catalogo);
+  }
+
+  function pintar() {
+    const p = producto;
+    const cotizable = esCotizable(p);
+
+    document.title = `${p.nombre} — Print Express`;
+    $('migaNombre').textContent = p.nombre;
+    $('fichaNombre').textContent = p.nombre;
+    $('fichaCategoria').textContent = p.categoria;
+    $('fichaSku').textContent = p.sku || '';
+    $('fichaInicial').textContent = (p.nombre || '?').trim().charAt(0).toUpperCase();
+
+    // Resumen corto: si el producto aún no tiene ficha, se omite el bloque.
+    if (p.descripcion_corta) $('fichaCorta').textContent = p.descripcion_corta;
+    else $('fichaCorta').hidden = true;
+
+    $('fichaPrecio').textContent = cotizable ? `Desde ${money(p.precio)}` : money(p.precio);
+    $('fichaUnidad').textContent = `/ ${UNIDADES[p.unidad] || p.unidad}`;
+    $('fichaVendePor').textContent = UNIDAD_LARGA[p.unidad] || p.unidad;
+    $('fichaDigital').hidden = !esDigital(p);
+
+    if (p.descripcion) {
+      $('fichaDesc').textContent = p.descripcion;
+      $('fichaDescBloque').hidden = false;
+    }
+
+    const incluye = Array.isArray(p.incluye) ? p.incluye : [];
+    if (incluye.length) {
+      const ul = $('fichaIncluye');
+      ul.innerHTML = '';
+      incluye.forEach(t => {
+        const li = document.createElement('li');
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+      $('fichaIncluyeBloque').hidden = false;
+    }
+
+    if (p.tiempo_entrega) {
+      $('fichaEntrega').textContent = p.tiempo_entrega;
+      $('fichaEntregaWrap').hidden = false;
+    }
+    if (p.nota) {
+      $('fichaNota').textContent = p.nota;
+      $('fichaNota').hidden = false;
+    }
+
+    // Los productos por m2 dependen de las medidas: se cotizan, no se compran.
+    if (cotizable) {
+      $('fichaCantWrap').hidden = true;
+      const btn = $('fichaAgregar');
+      btn.textContent = 'Solicitar cotización';
+      btn.className = 'btn btn--outline';
+      btn.addEventListener('click', () => {
+        location.href = `tienda.html?cotizar=${encodeURIComponent(p.id)}`;
+      });
+      const av = $('fichaAviso');
+      av.textContent = 'Este trabajo se cobra por metro cuadrado, así que el precio final depende de tus medidas.';
+      av.hidden = false;
+    } else {
+      $('fichaMenos').addEventListener('click', () => setCantidad(cantidad - 1));
+      $('fichaMas').addEventListener('click', () => setCantidad(cantidad + 1));
+      $('fichaAgregar').addEventListener('click', agregar);
+    }
+
+    $('fichaCargando').hidden = true;
+    $('fichaGrid').hidden = false;
+  }
+
+  function setCantidad(n) {
+    cantidad = Math.min(Math.max(1, n), 999);
+    $('fichaCant').textContent = cantidad;
+  }
+
+  function agregar() {
+    const c = leerCarrito();
+    c[producto.id] = (c[producto.id] || 0) + cantidad;
+    guardarCarrito(c);
+
+    const btn = $('fichaAgregar');
+    btn.textContent = `✓ Agregado (${c[producto.id]})`;
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Agregar al pedido';
+      btn.disabled = false;
+    }, 1200);
+  }
+
+  /* Otros productos de la misma categoria, para no dejar la ficha sin salida. */
+  function pintarRelacionados(catalogo) {
+    const otros = catalogo
+      .filter(p => p.categoria === producto.categoria && p.id !== producto.id)
+      .slice(0, 4);
+    if (!otros.length) return;
+
+    $('relCategoria').textContent = producto.categoria;
+    const grid = $('relacionados');
+    grid.innerHTML = '';
+
+    otros.forEach(p => {
+      const a = document.createElement('a');
+      a.className = 'prod prod--enlace';
+      a.href = `producto.html?id=${encodeURIComponent(p.id)}`;
+      a.innerHTML = `
+        <span class="prod__cat">${p.categoria}</span>
+        <h3 class="prod__nombre">${p.nombre}</h3>
+        <div class="prod__pie">
+          <div class="prod__precio-wrap">
+            <span class="prod__precio">${esCotizable(p) ? 'Desde ' : ''}${money(p.precio)}</span>
+            <span class="prod__unidad">/ ${UNIDADES[p.unidad] || p.unidad}</span>
+          </div>
+        </div>`;
+      grid.appendChild(a);
+    });
+    $('relacionadosBloque').hidden = false;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if ($('fichaGrid')) iniciar();
+  });
+})();
