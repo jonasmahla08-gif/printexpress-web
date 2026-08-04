@@ -149,8 +149,10 @@ export function limpiaContacto(body) {
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     throw new Error('El correo no es valido.');
   }
-  if (!email && !telefono) {
-    throw new Error('Deja un correo o un telefono para contactarte.');
+  // El telefono es obligatorio: la produccion se coordina por WhatsApp.
+  const digitos = telefono.replace(/\D/g, '');
+  if (digitos.length < 10) {
+    throw new Error('Escribe un telefono de 10 digitos para contactarte.');
   }
   return { nombre, email, telefono, notas };
 }

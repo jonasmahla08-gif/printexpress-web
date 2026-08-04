@@ -138,7 +138,9 @@
                            err.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
 
     if (nombre.length < 2) return falla('Ingresa tu nombre.');
-    if (!email && !telefono) return falla('Deja un correo o teléfono para contactarte.');
+    if (telefono.replace(/\D/g, '').length < 10) {
+      return falla('Escribe un teléfono de 10 dígitos: por ahí coordinamos tu trabajo.');
+    }
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return falla('El correo no es válido.');
 
     const localidad = pedido.requiereEntrega ? $('checkoutLocalidad').value : '';

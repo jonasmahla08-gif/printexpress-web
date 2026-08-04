@@ -172,6 +172,12 @@
         : []
     };
 
+    if (payload.telefono.replace(/\D/g, '').length < 10) {
+      err.textContent = 'Escribe un teléfono de 10 dígitos para poder contactarte.';
+      err.hidden = false;
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Enviando…';
     try {
