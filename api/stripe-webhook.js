@@ -1,0 +1,115 @@
+// POST /api/stripe-webhook
+// Stripe avisa aqui cuando un pago se completa. Solo entonces se crea el
+// pedido en Supabase, para que la suite de gestion nunca vea pedidos sin pagar.
+//
+// Se verifica la firma de Stripe: sin eso, cualquiera podria inventar pedidos
+// pagados con un simple POST.
+
+import Stripe from 'stripe';
+import { db, nuevoId, hoy, sumaFecha } from './_lib.js';
+
+// Stripe firma el cuerpo crudo; si Vercel lo parsea, la firma no coincide.
+export const config = { api: { bodyParser: false } };
+
+async function cuerpoCrudo(req) {
+  const partes = [];
+  for await (const parte of req) partes.push(parte);
+  return Buffer.concat(partes);
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  let evento;
+
+  try {
+    evento = stripe.webhooks.constructEvent(
+      await cuerpoCrudo(req),
+      req.headers['stripe-signature'],
+      process.env.STRIPE_WEBHOOK_SECRET
+    );
+  } catch (e) {
+    console.error('[webhook] firma invalida', e.message);
+    return res.status(400).send(`Firma invalida: ${e.message}`);
+  }
+
+  if (evento.type !== 'checkout.session.completed') {
+    return res.status(200).json({ recibido: true, ignorado: evento.type });
+  }
+
+  const sesion = evento.data.object;
+
+  try {
+    const supabase = db();
+
+    // Idempotencia: Stripe reintenta los webhooks. Si el pedido de esta
+    // sesion ya existe, no se duplica.
+    const { data: previo } = await supabase
+      .from('pedidos')
+      .select('id')
+      .eq('data->>stripeSessionId', sesion.id)
+      .maybeSingle();
+
+    if (previo) return res.status(200).json({ recibido: true, duplicado: true });
+
+    const meta = sesion.metadata ?? {};
+    let lineas = [];
+    try {
+      lineas = JSON.parse(meta.lineas || '[]').map(l => ({
+        id: nuevoId(),
+        descripcion: l.d,
+        cantidad: l.c,
+        precioUnitario: l.p
+      }));
+    } catch { /* si falla, el pedido se crea igual con el total de Stripe */ }
+
+    // El total real es el que Stripe efectivamente cobro.
+    const total = (sesion.amount_total ?? 0) / 100;
+
+    const { data: folio, error: errFolio } =
+      await supabase.rpc('siguiente_folio', { p_prefijo: 'PED' });
+    if (errFolio) throw new Error('No se pudo generar folio: ' + errFolio.message);
+
+    const nombre = meta.nombre || sesion.customer_details?.name || 'Cliente web';
+    const email = sesion.customer_details?.email || '';
+
+    const pedido = {
+      id: nuevoId(),
+      folio,
+      titulo: `Pedido web ${folio}`,
+      clienteId: null,
+      clienteNombre: nombre,
+      fase: 'preimpresion',
+      prioridad: 'normal',
+      fechaEntrega: sumaFecha(5),
+      notas: [
+        'PAGADO EN LINEA (Stripe)',
+        `Contacto: ${email || 's/correo'} · ${meta.telefono || 's/telefono'}`,
+        meta.notas ? `Nota del cliente: ${meta.notas}` : null
+      ].filter(Boolean).join('\n'),
+      creadoEn: new Date().toISOString(),
+      // Detalle extra: la suite lo ignora, pero queda el respaldo del cobro.
+      origen: 'tienda-web',
+      pagado: true,
+      stripeSessionId: sesion.id,
+      stripePaymentIntent: sesion.payment_intent ?? null,
+      contacto: { nombre, email, telefono: meta.telefono || '' },
+      lineas,
+      totales: {
+        subtotal: total, descuento: 0, baseGravable: total, impuesto: 0, total
+      },
+      fecha: hoy()
+    };
+
+    const { error } = await supabase.from('pedidos').insert({ id: pedido.id, data: pedido });
+    if (error) throw new Error('No se pudo guardar el pedido: ' + error.message);
+
+    console.log('[webhook] pedido creado', folio);
+    return res.status(200).json({ recibido: true, folio });
+  } catch (e) {
+    console.error('[webhook]', e);
+    // 500 hace que Stripe reintente, para no perder un pedido ya pagado.
+    return res.status(500).json({ error: e.message });
+  }
+}

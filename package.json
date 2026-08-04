@@ -1,0 +1,11 @@
+{
+  "name": "printexpress-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sitio publico de Print Express: catalogo, tienda y cotizaciones",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "stripe": "^16.12.0"
+  }
+}

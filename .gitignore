@@ -1,6 +1,12 @@
 # Claude Code local config
 .claude/
 
+# Dependencias y secretos
+node_modules/
+.env
+.env.local
+.vercel
+
 # OS files
 .DS_Store
 Thumbs.db

@@ -1,0 +1,119 @@
+// Utilidades compartidas por las funciones serverless.
+// Nada de este archivo se envia al navegador: aqui viven las claves secretas.
+
+import { createClient } from '@supabase/supabase-js';
+
+// service_role ignora RLS a proposito: estas funciones son el unico camino
+// por el que el publico puede escribir en la base.
+export function db() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY');
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+// Ids con el mismo formato que usa la suite de gestion (base36 corto).
+export const nuevoId = () =>
+  Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-5);
+
+export const redondea = n => Math.round((n + Number.EPSILON) * 100) / 100;
+
+export const hoy = () => new Date().toISOString().slice(0, 10);
+
+export function sumaFecha(dias) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Toma el carrito que manda el navegador ([{id, cantidad}]) y lo reconstruye
+ * con los precios REALES de la base. Nunca se confia en el precio del cliente:
+ * de lo contrario cualquiera podria editarlo y pagar $1 por un pedido de $10,000.
+ */
+export async function preciosReales(supabase, items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('El carrito esta vacio.');
+  }
+  if (items.length > 50) throw new Error('Demasiadas lineas en el carrito.');
+
+  const ids = [...new Set(items.map(i => String(i.id)))];
+  const { data: productos, error } = await supabase
+    .from('catalogo_publico')
+    .select('id,nombre,categoria,unidad,precio')
+    .in('id', ids);
+
+  if (error) throw new Error('No se pudo leer el catalogo: ' + error.message);
+
+  const porId = new Map(productos.map(p => [p.id, p]));
+  const lineas = [];
+
+  for (const item of items) {
+    const p = porId.get(String(item.id));
+    // Producto inexistente, inactivo o de precio variable (m2): se rechaza.
+    if (!p) throw new Error('Producto no disponible: ' + item.id);
+    if (p.unidad === 'm2') {
+      throw new Error(`"${p.nombre}" se vende por metro cuadrado y requiere cotizacion.`);
+    }
+
+    const cantidad = Math.floor(Number(item.cantidad));
+    if (!Number.isFinite(cantidad) || cantidad < 1 || cantidad > 999) {
+      throw new Error('Cantidad invalida para ' + p.nombre);
+    }
+
+    lineas.push({
+      id: nuevoId(),
+      productoId: p.id,
+      descripcion: p.nombre,
+      categoria: p.categoria,
+      unidad: p.unidad,
+      cantidad,
+      precioUnitario: Number(p.precio),
+      importe: redondea(cantidad * Number(p.precio))
+    });
+  }
+
+  const subtotal = redondea(lineas.reduce((s, l) => s + l.importe, 0));
+  return {
+    lineas,
+    totales: {
+      subtotal,
+      descuento: 0,
+      baseGravable: subtotal,
+      impuesto: 0,
+      total: subtotal
+    }
+  };
+}
+
+// Validacion minima de los datos de contacto que captura el formulario.
+export function limpiaContacto(body) {
+  const txt = (v, max) => String(v ?? '').trim().slice(0, max);
+  const nombre = txt(body.nombre, 120);
+  const email = txt(body.email, 160);
+  const telefono = txt(body.telefono, 40);
+  const notas = txt(body.notas, 1500);
+
+  if (nombre.length < 2) throw new Error('Ingresa tu nombre.');
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    throw new Error('El correo no es valido.');
+  }
+  if (!email && !telefono) {
+    throw new Error('Deja un correo o un telefono para contactarte.');
+  }
+  return { nombre, email, telefono, notas };
+}
+
+export function cors(req, res) {
+  const permitidos = [
+    'https://printexpressweb.vercel.app',
+    'https://jonasmahla08-gif.github.io',
+    'http://localhost:8000'
+  ];
+  const origin = req.headers.origin;
+  if (permitidos.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return true; }
+  return false;
+}
