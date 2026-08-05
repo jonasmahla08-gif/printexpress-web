@@ -85,7 +85,11 @@
 
     const badges = [];
     if (esDigital(p)) badges.push('<span class="prod__badge" title="Se entrega por correo a todo México">Digital</span>');
-    if (cotizable) badges.push('<span class="prod__badge prod__badge--promo">Por medida</span>');
+    // "Por medida" solo para los que se cobran por m2. Los servicios que se
+    // cotizan (instalacion) llevan "Cotizar", no una unidad de superficie.
+    const porMedida = p.unidad === 'm2';
+    if (porMedida) badges.push('<span class="prod__badge prod__badge--promo">Por medida</span>');
+    else if (cotizable) badges.push('<span class="prod__badge prod__badge--promo">Cotizar</span>');
     if (esComplemento(p)) badges.push('<span class="prod__badge">Complemento</span>');
 
     const art = document.createElement('article');
@@ -104,7 +108,7 @@
         <div class="prod__precio-wrap">
           ${cotizable
             ? `<span class="prod__precio prod__precio--desde">Desde ${money(p.precio)}</span>
-               <span class="prod__unidad">/ m² · según medidas</span>`
+               <span class="prod__unidad">${porMedida ? '/ m² · según medidas' : '· se cotiza a tu medida'}</span>`
             : `<span class="prod__precio">${money(p.precio)}</span>
                <span class="prod__unidad">/ ${esc(UNIDADES[p.unidad] || p.unidad)}</span>`}
         </div>

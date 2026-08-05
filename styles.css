@@ -869,3 +869,11 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
 
 /* Foto real del producto en la ficha (la sube la suite a Supabase Storage) */
 .ficha__img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+
+/* ========== BOTÓN "COTIZAR" EN LA TARJETA ==========
+   .btn--outline esta pensado para fondos oscuros (texto blanco, borde
+   blanco translucido). Dentro de la tarjeta, que es blanca, quedaba
+   invisible. Aqui se invierte a tinta sobre blanco. El resto del sitio
+   (hero, pie, modales) conserva la version clara. */
+.prod .btn--outline{color:var(--black);border-color:var(--gray-300);background:transparent}
+.prod .btn--outline:hover{background:var(--black);border-color:var(--black);color:var(--yellow)}
