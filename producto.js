@@ -5,12 +5,17 @@
 (() => {
   const { money, esDigital, esCotizable, UNIDADES,
           leerCarrito, guardarCarrito, cargarCatalogo, portadaCategoria,
-          esComplemento, complementoDisponible, textoComplemento, $ } = window.PE;
+          esComplemento, complementoDisponible, textoComplemento,
+          fotoPrincipal, urlImagen, $ } = window.PE;
 
   const UNIDAD_LARGA = {
     pieza: 'pieza', ciento: 'ciento (100 piezas)',
     servicio: 'servicio', m2: 'metro cuadrado',
   };
+
+  // El nombre va dentro de un atributo: hay que escapar comillas.
+  const escAttr = s => String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
   let producto = null;
   let cantidad = 1;
@@ -55,9 +60,9 @@
     $('fichaCategoria').textContent = p.categoria;
     $('fichaSku').textContent = p.sku || '';
     // Foto real si existe; si no, la portada por categoria (misma que la tienda).
-    const img0 = Array.isArray(p.imagenes) && p.imagenes[0] ? p.imagenes[0] : '';
+    const img0 = fotoPrincipal(p);
     $('fichaImg').innerHTML = img0
-      ? `<img src="${img0}" alt="${p.nombre}" loading="lazy">`
+      ? `<img src="${img0}" alt="${escAttr(p.nombre)}" loading="lazy">`
       : portadaCategoria(p.categoria);
 
     // Resumen corto: si el producto aún no tiene ficha, se omite el bloque.

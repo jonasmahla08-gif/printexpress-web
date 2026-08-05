@@ -6,7 +6,7 @@
   const { money, esDigital, esCotizable, UNIDADES,
           leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
           portadaCategoria, esComplemento, complementoDisponible,
-          textoComplemento, $ } = window.PE;
+          textoComplemento, fotoPrincipal, $ } = window.PE;
 
   let catalogo = [];
   let categoriaActiva = 'todas';
@@ -81,7 +81,7 @@
     const url = `producto.html?id=${encodeURIComponent(p.id)}`;
     // La foto es opcional: cuando el catalogo todavia no la tiene, se muestra
     // la inicial como marcador (mismo criterio que la ficha).
-    const img = Array.isArray(p.imagenes) && p.imagenes[0] ? p.imagenes[0] : '';
+    const img = fotoPrincipal(p);
 
     const badges = [];
     if (esDigital(p)) badges.push('<span class="prod__badge" title="Se entrega por correo a todo México">Digital</span>');

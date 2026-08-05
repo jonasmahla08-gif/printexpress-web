@@ -102,6 +102,25 @@ window.PE = (() => {
 
   const $ = id => document.getElementById(id);
 
+  /* ---------- Imagenes de producto ----------
+     La suite NO guarda una URL: guarda la ruta dentro del bucket `productos`
+     de Supabase Storage (ej. "4cc1h1a4uru/1785955721135.jpg"). Aqui se arma
+     la URL publica. Se aceptan tambien URLs completas por si algun producto
+     trae una foto externa. */
+  const BUCKET_IMG = `${SUPABASE_URL}/storage/v1/object/public/productos/`;
+
+  function urlImagen(ruta) {
+    const r = String(ruta || '').trim();
+    if (!r) return '';
+    if (/^https?:\/\//i.test(r) || r.startsWith('data:')) return r;
+    // Cada segmento se codifica por separado: la barra de la ruta se conserva.
+    return BUCKET_IMG + r.split('/').map(encodeURIComponent).join('/');
+  }
+
+  // Primera foto utilizable de un producto, ya como URL. '' si no tiene.
+  const fotoPrincipal = p =>
+    Array.isArray(p?.imagenes) && p.imagenes[0] ? urlImagen(p.imagenes[0]) : '';
+
   /* ---------- Portadas por categoria ----------
      Mientras un producto no tenga foto propia (imagenes[]), la tarjeta y la
      ficha muestran una portada a medida segun su categoria: fondo de marca,
@@ -145,6 +164,7 @@ window.PE = (() => {
     SUPABASE_URL, SUPABASE_KEY, ZONAS_ENTREGA, TARIFAS_ENVIO, UNIDADES,
     esDigital, esCotizable, money, costoEnvio,
     esComplemento, gruposEnCarrito, complementoDisponible, textoComplemento,
+    urlImagen, fotoPrincipal,
     leerCarrito, guardarCarrito, vaciarCarrito, piezasEn,
     cargarCatalogo, detallarCarrito, portadaCategoria, $
   };

@@ -866,3 +866,6 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
 .prod__minimo{font-size:.68rem;line-height:1.4;color:var(--gray-500)}
 .prod__minimo--aviso{color:var(--gray-700);background:var(--gray-50);border-radius:6px;padding:6px 8px}
 .prod__btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Foto real del producto en la ficha (la sube la suite a Supabase Storage) */
+.ficha__img img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
