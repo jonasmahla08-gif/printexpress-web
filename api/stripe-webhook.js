@@ -64,8 +64,11 @@ export default async function handler(req, res) {
       }));
     } catch { /* si falla, el pedido se crea igual con el total de Stripe */ }
 
-    // El total real es el que Stripe efectivamente cobro.
+    // El total real es el que Stripe efectivamente cobro (incluye envio).
     const total = (sesion.amount_total ?? 0) / 100;
+    // El envio viene en metadata; el subtotal de producto es total - envio.
+    const envio = Number(meta.envio) || 0;
+    const subtotal = Math.max(0, total - envio);
 
     const { data: folio, error: errFolio } =
       await supabase.rpc('siguiente_folio', { p_prefijo: 'PED' });
@@ -89,6 +92,7 @@ export default async function handler(req, res) {
         meta.entrega === 'digital'
           ? 'ENTREGA: digital (por correo, sin envio fisico)'
           : `ENTREGA A DOMICILIO — ${meta.localidad || 's/localidad'}\n${meta.direccion || 's/direccion'}`,
+        envio > 0 ? `Envio cobrado: $${envio}` : null,
         meta.notas ? `Nota del cliente: ${meta.notas}` : null
       ].filter(Boolean).join('\n'),
       creadoEn: new Date().toISOString(),
@@ -105,7 +109,7 @@ export default async function handler(req, res) {
       },
       lineas,
       totales: {
-        subtotal: total, descuento: 0, baseGravable: total, impuesto: 0, total
+        subtotal, descuento: 0, baseGravable: subtotal, impuesto: 0, envio, total
       },
       fecha: hoy()
     };

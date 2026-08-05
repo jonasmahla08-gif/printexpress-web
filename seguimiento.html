@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de tu pedido — Print Express</title>
+  <meta name="description" content="Consulta en qué va tu pedido de Print Express con tu folio y los últimos 4 dígitos de tu teléfono.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="has-anuncio">
+
+  <!-- ========== BARRA DE ANUNCIOS ========== -->
+  <div class="anuncio" id="anuncio" role="region" aria-label="Anuncios de la tienda">
+    <div class="anuncio__inner">
+      <button class="anuncio__flecha" type="button" data-dir="-1" aria-label="Anuncio anterior">‹</button>
+      <ul class="anuncio__track" id="anuncioTrack">
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V6a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9"/><path d="M14 8h3.5a1 1 0 0 1 .8.4l2.5 3.3a1 1 0 0 1 .2.6V15"/><path d="M2 15h20"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Envío a domicilio en Cancún, Puerto Morelos, Leona Vicario y Alfredo V. Bonfil</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><span>Productos digitales a todo México, sin envío</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4-4.2 6-7.5 6-10.5A6 6 0 0 0 6 10.5C6 13.5 8 16.8 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg><span><a href="seguimiento.html">Sigue tu pedido</a> con tu folio y tu teléfono</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4A7.5 7.5 0 1 1 20 11.5z"/></svg><span>¿Dudas con tu pedido? <a href="https://wa.me/529981005174?text=Hola%20Print%20Express,%20tengo%20una%20duda%20de%20la%20tienda" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></span></li>
+      </ul>
+      <button class="anuncio__flecha" type="button" data-dir="1" aria-label="Siguiente anuncio">›</button>
+    </div>
+  </div>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html" class="header__logo"><img src="logo.png" alt="Print Express"></a>
+      <nav class="header__nav" id="mainNav">
+        <a href="index.html#servicios" class="header__link">Servicios</a>
+        <a href="tienda.html" class="header__link">Tienda</a>
+        <a href="index.html#portafolio" class="header__link">Portafolio</a>
+        <a href="index.html#contacto" class="header__link">Contacto</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="segui">
+    <div class="container segui__wrap">
+      <nav class="miga" aria-label="Ruta">
+        <a href="index.html">Inicio</a><span aria-hidden="true">›</span>
+        <span>Seguimiento</span>
+      </nav>
+
+      <h1 class="segui__h1">¿En qué va tu pedido?</h1>
+      <p class="segui__intro">
+        Escribe tu folio y los últimos 4 dígitos del teléfono que nos diste.
+        Pedimos los dos para que nadie más pueda consultar tu pedido.
+      </p>
+
+      <form class="segui__form" id="seguiForm" novalidate>
+        <div class="segui__campos">
+          <div class="segui__campo">
+            <label class="segui__label" for="seguiFolio">Folio del pedido</label>
+            <input class="segui__input" id="seguiFolio" name="folio" type="text"
+                   placeholder="PED-2026-00001" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="segui__campo segui__campo--corto">
+            <label class="segui__label" for="seguiTel">Últimos 4 dígitos</label>
+            <input class="segui__input" id="seguiTel" name="tel4" type="text"
+                   inputmode="numeric" maxlength="4" placeholder="5174" autocomplete="off" required>
+          </div>
+        </div>
+        <button class="btn" id="seguiBtn" type="submit">Consultar mi pedido</button>
+        <p class="segui__ayuda">
+          El folio viene en el correo de tu compra y empieza con <code>PED-</code>.
+          ¿No lo encuentras? <a href="https://wa.me/529981005174?text=Hola,%20quiero%20saber%20c%C3%B3mo%20va%20mi%20pedido" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.
+        </p>
+      </form>
+
+      <p class="segui__error" id="seguiError" hidden role="alert"></p>
+
+      <!-- Resultado -->
+      <section class="segui__res" id="seguiRes" hidden aria-live="polite">
+        <div class="segui__res-top">
+          <div>
+            <p class="segui__res-folio" id="resFolio"></p>
+            <h2 class="segui__res-saludo" id="resSaludo"></h2>
+          </div>
+          <div class="segui__res-total" id="resTotalWrap" hidden>
+            <span>Total</span>
+            <strong id="resTotal"></strong>
+          </div>
+        </div>
+
+        <p class="segui__estado" id="resEstado"></p>
+
+        <ol class="pasos" id="resPasos"></ol>
+
+        <div class="segui__entrega" id="resEntrega" hidden>
+          <h3>Constancia de entrega</h3>
+          <p id="resEntregaTxt"></p>
+        </div>
+
+        <div class="segui__bitacora" id="resBitacoraWrap" hidden>
+          <h3 class="segui__h3">Detalle</h3>
+          <ul class="bitacora" id="resBitacora"></ul>
+        </div>
+
+        <p class="segui__cierre">
+          ¿Algo no cuadra?
+          <a id="resWa" href="https://wa.me/529981005174" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+          y lo revisamos contigo.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="contacto contacto--mini">
+    <div class="footer-bar" style="margin-top:0">
+      <div class="container footer-bar__inner">
+        <nav class="pie-legal" aria-label="Enlaces legales">
+          <a href="quienes-somos.html">Quiénes somos</a>
+          <a href="seguimiento.html">Seguimiento de pedido</a>
+          <a href="preguntas-frecuentes.html">Preguntas frecuentes</a>
+          <a href="metodos-de-pago.html">Pago y facturación</a>
+          <a href="envios-y-devoluciones.html">Envíos y devoluciones</a>
+          <a href="garantia-de-impresion.html">Garantía de impresión</a>
+          <a href="terminos.html">Términos y condiciones</a>
+          <a href="aviso-de-privacidad.html">Aviso de privacidad</a>
+          <a href="politica-de-cookies.html">Cookies</a>
+        </nav>
+        <p>&copy; 2026 Print Express. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/529981005174" target="_blank" rel="noopener" class="fab-wa" aria-label="WhatsApp">
+    <svg viewBox="0 0 32 32" fill="#1A1A1A"><path d="M16 2.667A13.26 13.26 0 002.67 15.937a13.16 13.16 0 001.804 6.66L2.667 29.333l6.948-1.822A13.27 13.27 0 0016 29.3 13.27 13.27 0 0029.333 16 13.27 13.27 0 0016 2.667zm0 24.266a10.93 10.93 0 01-5.573-1.522l-.4-.237-4.14 1.086 1.105-4.04-.26-.414A10.88 10.88 0 015.057 16 10.94 10.94 0 0116 5.067 10.94 10.94 0 0126.95 16 10.95 10.95 0 0116 26.933zm6.003-8.193c-.33-.165-1.95-.962-2.253-1.072-.302-.11-.523-.165-.743.165-.22.33-.854 1.072-1.046 1.293-.193.22-.385.248-.715.083-.33-.165-1.393-.514-2.654-1.637-.98-.875-1.643-1.954-1.835-2.284-.193-.33-.02-.508.145-.672.148-.148.33-.385.495-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.028-.578-.083-.165-.743-1.793-1.018-2.453-.268-.644-.54-.557-.743-.567l-.633-.011c-.22 0-.578.083-.88.413-.303.33-1.156 1.13-1.156 2.756 0 1.625 1.183 3.196 1.348 3.416.165.22 2.328 3.553 5.64 4.983.787.34 1.402.543 1.881.695.79.252 1.51.216 2.078.131.634-.095 1.95-.798 2.226-1.568.275-.77.275-1.43.193-1.568-.083-.138-.303-.22-.633-.385z"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+  <script src="tienda-comun.js"></script>
+  <script src="seguimiento.js"></script>
+</body>
+</html>

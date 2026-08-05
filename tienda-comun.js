@@ -13,6 +13,17 @@ window.PE = (() => {
   const ZONAS_ENTREGA = ['Cancún', 'Puerto Morelos', 'Leona Vicario', 'Alfredo V. Bonfil'];
   const CATEGORIAS_DIGITALES = ['Diseno grafico', 'Invitaciones digitales'];
 
+  // Copia de TARIFAS_ENVIO de api/_lib.js — SOLO para mostrar el costo en pago.
+  // Si cambias un monto, cambialo tambien alla (ahi se cobra de verdad).
+  const TARIFAS_ENVIO = {
+    'Leona Vicario': 20,
+    'Alfredo V. Bonfil': 30,
+    'Cancún': 60,
+    'Puerto Morelos': 70
+  };
+  const costoEnvio = localidad =>
+    localidad && TARIFAS_ENVIO[localidad] != null ? TARIFAS_ENVIO[localidad] : 0;
+
   const UNIDADES = { pieza: 'pieza', ciento: 'ciento', servicio: 'servicio', m2: 'm²' };
 
   const esDigital   = p => CATEGORIAS_DIGITALES.includes(p.categoria);
@@ -60,10 +71,49 @@ window.PE = (() => {
 
   const $ = id => document.getElementById(id);
 
+  /* ---------- Portadas por categoria ----------
+     Mientras un producto no tenga foto propia (imagenes[]), la tarjeta y la
+     ficha muestran una portada a medida segun su categoria: fondo de marca,
+     acento amarillo e icono de linea. Se ve profesional sin fotos y queda
+     lista para reemplazarse por la foto real cuando exista. */
+  const _norm = s => String(s || '')
+    .normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
+  const _esc = s => String(s ?? '')
+    .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Icono de linea por categoria (paths sobre viewBox 24x24).
+  const ICONOS_CAT = {
+    'impresion comercial': '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><rect x="7" y="14" width="10" height="7" rx="1"/><path d="M17 12.5h.01"/>',
+    'gran formato': '<rect x="3" y="4" width="18" height="11" rx="1"/><path d="M7 19l1.4-4M17 19l-1.4-4M12 15v4"/><path d="M6.5 8.5l3 3 2-2 3 3"/>',
+    'papeleria': '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 15.5h6M10 8.5h3"/>',
+    'diseno grafico': '<path d="M4.5 19.5l5-1.5 8.5-8.5a2 2 0 0 0 0-3l-.5-.5a2 2 0 0 0-3 0L6 14.5z"/><path d="M13.5 6.5l4 4"/><path d="M4.5 19.5l1.5-5"/>',
+    'desarrollo web': '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9h18"/><path d="M6 7h.01M8.5 7h.01"/><path d="M10 13l-2 2 2 2M14 13l2 2-2 2"/>',
+    'agendas personalizadas': '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18"/><path d="M12.5 8h3.5M12.5 12h3.5M12.5 16h2.5"/>',
+    'invitaciones digitales': '<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M4 8l8 5.5L20 8"/><path d="M15.5 15.5h3M17 14v3"/>'
+  };
+  const ICONO_DEFAULT = '<path d="M4 4h8.5L21 12.5 12.5 21 4 12.5z"/><circle cx="8.3" cy="8.3" r="1.2"/>';
+
+  // Devuelve el markup SVG de la portada (sin fotos externas: todo vectorial).
+  function portadaCategoria(categoria) {
+    const paths = ICONOS_CAT[_norm(categoria)] || ICONO_DEFAULT;
+    const etiqueta = _esc(String(categoria || '').toUpperCase());
+    return `<svg class="portada" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${_esc(categoria)}">
+      <rect width="400" height="300" fill="#f4f4f5"/>
+      <path d="M400 0V96L296 0Z" fill="#FFE500"/>
+      <path d="M0 300V214L112 300Z" fill="#1A1A1A" opacity=".05"/>
+      <g transform="translate(200 132) scale(5.4) translate(-12 -12)"
+         fill="none" stroke="#1A1A1A" stroke-opacity=".22" stroke-width="1.6"
+         stroke-linecap="round" stroke-linejoin="round">${paths}</g>
+      <text x="200" y="252" text-anchor="middle" font-family="Montserrat, sans-serif"
+            font-size="18" font-weight="700" letter-spacing="1.5"
+            fill="#1A1A1A" fill-opacity=".55">${etiqueta}</text>
+    </svg>`;
+  }
+
   return {
-    SUPABASE_URL, SUPABASE_KEY, ZONAS_ENTREGA, UNIDADES,
-    esDigital, esCotizable, money,
+    SUPABASE_URL, SUPABASE_KEY, ZONAS_ENTREGA, TARIFAS_ENVIO, UNIDADES,
+    esDigital, esCotizable, money, costoEnvio,
     leerCarrito, guardarCarrito, vaciarCarrito, piezasEn,
-    cargarCatalogo, detallarCarrito, $
+    cargarCatalogo, detallarCarrito, portadaCategoria, $
   };
 })();

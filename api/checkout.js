@@ -3,7 +3,7 @@
 // nunca del navegador. Devuelve la URL a la que hay que redirigir al cliente.
 
 import Stripe from 'stripe';
-import { db, preciosReales, limpiaContacto, validaEntrega, cors } from './_lib.js';
+import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio, cors } from './_lib.js';
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
@@ -25,24 +25,42 @@ export default async function handler(req, res) {
       direccion: req.body?.direccion
     });
 
+    // Envio por zona (0 para pedidos digitales). El monto real lo decide el
+    // servidor, nunca el navegador.
+    const envio = costoEnvio(requiereEntrega, entrega.localidad);
+    const totalConEnvio = totales.total + envio;
+
     const origen = req.headers.origin || 'https://printexpressweb.vercel.app';
+
+    // Lineas de producto + una linea de envio cuando aplica.
+    const line_items = lineas.map(l => ({
+      quantity: l.cantidad,
+      price_data: {
+        currency: 'mxn',
+        // Stripe cobra en centavos.
+        unit_amount: Math.round(l.precioUnitario * 100),
+        product_data: {
+          name: l.descripcion.slice(0, 250),
+          metadata: { productoId: l.productoId }
+        }
+      }
+    }));
+    if (envio > 0) {
+      line_items.push({
+        quantity: 1,
+        price_data: {
+          currency: 'mxn',
+          unit_amount: Math.round(envio * 100),
+          product_data: { name: `Envío a domicilio — ${entrega.localidad}` }
+        }
+      });
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
       customer_email: contacto.email || undefined,
-      line_items: lineas.map(l => ({
-        quantity: l.cantidad,
-        price_data: {
-          currency: 'mxn',
-          // Stripe cobra en centavos.
-          unit_amount: Math.round(l.precioUnitario * 100),
-          product_data: {
-            name: l.descripcion.slice(0, 250),
-            metadata: { productoId: l.productoId }
-          }
-        }
-      })),
+      line_items,
       success_url: `${origen}/tienda?pago=ok&sesion={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origen}/pago?pago=cancelado`,
       // El webhook usa esto para crear el pedido ya con el pago confirmado.
@@ -50,7 +68,9 @@ export default async function handler(req, res) {
         nombre: contacto.nombre,
         telefono: contacto.telefono,
         notas: contacto.notas,
-        total: String(totales.total),
+        subtotal: String(totales.subtotal),
+        envio: String(envio),
+        total: String(totalConEnvio),
         entrega: requiereEntrega ? 'local' : 'digital',
         localidad: entrega.localidad,
         direccion: entrega.direccion,

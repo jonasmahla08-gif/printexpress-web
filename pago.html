@@ -10,7 +10,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="has-anuncio">
+
+  <!-- ========== BARRA DE ANUNCIOS ========== -->
+  <div class="anuncio" id="anuncio" role="region" aria-label="Anuncios de la tienda">
+    <div class="anuncio__inner">
+      <button class="anuncio__flecha" type="button" data-dir="-1" aria-label="Anuncio anterior">‹</button>
+      <ul class="anuncio__track" id="anuncioTrack">
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V6a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9"/><path d="M14 8h3.5a1 1 0 0 1 .8.4l2.5 3.3a1 1 0 0 1 .2.6V15"/><path d="M2 15h20"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Envío a domicilio en Cancún, Puerto Morelos, Leona Vicario y Alfredo V. Bonfil</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><span>Productos digitales a todo México, sin envío</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4-4.2 6-7.5 6-10.5A6 6 0 0 0 6 10.5C6 13.5 8 16.8 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg><span><a href="seguimiento.html">Sigue tu pedido</a> con tu folio y tu teléfono</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4A7.5 7.5 0 1 1 20 11.5z"/></svg><span>¿Dudas con tu pedido? <a href="https://wa.me/529981005174?text=Hola%20Print%20Express,%20tengo%20una%20duda%20de%20la%20tienda" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></span></li>
+      </ul>
+      <button class="anuncio__flecha" type="button" data-dir="1" aria-label="Siguiente anuncio">›</button>
+    </div>
+  </div>
 
   <header class="header" id="header">
     <div class="container header__inner">
@@ -139,6 +153,7 @@
       <div class="container footer-bar__inner">
         <nav class="pie-legal" aria-label="Enlaces legales">
           <a href="quienes-somos.html">Quiénes somos</a>
+          <a href="seguimiento.html">Seguimiento de pedido</a>
           <a href="preguntas-frecuentes.html">Preguntas frecuentes</a>
           <a href="metodos-de-pago.html">Pago y facturación</a>
           <a href="envios-y-devoluciones.html">Envíos y devoluciones</a>

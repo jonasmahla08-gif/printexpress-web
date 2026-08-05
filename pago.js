@@ -3,7 +3,7 @@
    Resumen del pedido, datos de entrega y cobro con Stripe
    ============================================== */
 (() => {
-  const { money, esDigital, ZONAS_ENTREGA, cargarCatalogo, detallarCarrito,
+  const { money, esDigital, ZONAS_ENTREGA, costoEnvio, cargarCatalogo, detallarCarrito,
           leerCarrito, guardarCarrito, $ } = window.PE;
 
   let catalogo = [];
@@ -77,17 +77,33 @@
       lista.appendChild(li);
     });
 
+    pintarTotales();
+  }
+
+  // Subtotal de producto + envío por zona = total. Se vuelve a calcular cada
+  // vez que el cliente elige o cambia su localidad.
+  function pintarTotales() {
+    const loc = pedido.requiereEntrega ? $('checkoutLocalidad').value : '';
+    const envio = pedido.requiereEntrega ? costoEnvio(loc) : 0;
+
     $('pagoSubtotal').textContent = money(pedido.total);
-    $('pagoTotal').textContent = money(pedido.total);
-    $('pagoEnvio').textContent = pedido.requiereEntrega
-      ? 'Incluida en zona'
-      : 'Por correo';
+    if (!pedido.requiereEntrega) {
+      $('pagoEnvio').textContent = 'Por correo · gratis';
+    } else if (!loc) {
+      $('pagoEnvio').textContent = 'Elige tu localidad';
+    } else {
+      $('pagoEnvio').textContent = money(envio);
+    }
+    $('pagoTotal').textContent = money(pedido.total + envio);
   }
 
   /* ---------- Zona de cobertura ---------- */
   function revisarEntrega() {
     const aviso = $('zonaAviso');
     const btn = $('btnPagar');
+
+    // El envío depende de la localidad: recalcula el total en cada cambio.
+    pintarTotales();
 
     if (!pedido.requiereEntrega) {
       aviso.className = 'zona-aviso zona-aviso--ok';

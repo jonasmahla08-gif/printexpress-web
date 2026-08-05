@@ -478,3 +478,51 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
 });
+
+/* ==============================================
+   BARRA DE ANUNCIOS (rotativa)
+   Solo actua si la pagina incluye #anuncio. Rota los mensajes,
+   se pausa al pasar el mouse y permite avanzar con las flechas.
+   ============================================== */
+(() => {
+  function initAnuncio() {
+    const track = document.getElementById('anuncioTrack');
+    if (!track) return;
+    const items = Array.from(track.children);
+    if (items.length === 0) return;
+
+    let i = 0;
+    let timer = null;
+    const INTERVALO = 4500;
+
+    const mostrar = n => {
+      i = (n + items.length) % items.length;
+      items.forEach((li, k) => li.classList.toggle('is-on', k === i));
+    };
+    const arrancar = () => { timer = setInterval(() => mostrar(i + 1), INTERVALO); };
+    const parar = () => { clearInterval(timer); timer = null; };
+    const reiniciar = () => { parar(); arrancar(); };
+
+    mostrar(0);
+    if (items.length > 1) arrancar();
+
+    document.querySelectorAll('.anuncio__flecha').forEach(b =>
+      b.addEventListener('click', () => {
+        mostrar(i + Number(b.dataset.dir || 1));
+        reiniciar();
+      })
+    );
+
+    const barra = document.getElementById('anuncio');
+    if (barra && items.length > 1) {
+      barra.addEventListener('mouseenter', parar);
+      barra.addEventListener('mouseleave', arrancar);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAnuncio);
+  } else {
+    initAnuncio();
+  }
+})();

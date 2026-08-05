@@ -63,6 +63,7 @@ Cotizar ──► /api/cotizacion ───────────────�
 | `/` | Portada, con banner que lleva a la tienda |
 | `/tienda` | Catálogo y carrito. El carrito solo resume: no cobra |
 | `/pago` | Datos del cliente, entrega y botón de pago |
+| `/seguimiento` | El cliente consulta en qué va su pedido |
 
 El carrito se guarda en el navegador (`localStorage`), así que sobrevive
 al cambio de página. **Se vacía únicamente al volver con `pago=ok`**: si el
@@ -121,6 +122,53 @@ Se decide por la unidad del producto, no por una lista fija:
 - **`pieza`, `ciento`, `servicio`** (40 productos) → botón **Agregar** y pago directo.
 
 Si cambias la unidad de un producto en tu suite, el sitio se ajusta solo.
+
+---
+
+## Seguimiento de pedidos
+
+El cliente entra a `/seguimiento`, escribe su **folio** y los **últimos 4 dígitos
+del teléfono** que dejó al comprar, y ve en qué va su pedido.
+
+```
+/seguimiento  ──► /api/estado-pedido ──► tabla `pedidos` (campo seguimiento)
+                                            ▲
+                                            └── lo publicas TÚ desde la suite
+                                                (Producción → botón "Cliente")
+```
+
+**Nada se publica solo.** El tablero de producción es interno; lo que el cliente
+lee lo decides tú, aviso por aviso, y cada uno admite una nota que él lee tal cual
+("Nos falta tu logotipo en alta resolución"). Los detalles del control están en el
+README de la suite.
+
+### Por qué se piden dos datos y no solo el folio
+
+Los folios son secuenciales (`PED-2026-00001`, `00002`…). Con solo el folio,
+cualquiera podría ir subiendo el número y leer los pedidos de tus otros clientes.
+Por eso hace falta también el teléfono.
+
+Además, **un folio inexistente y un teléfono equivocado responden exactamente lo
+mismo**: así nadie puede averiguar qué folios existen probando.
+
+### Qué ve y qué no ve el cliente
+
+| Sale en la consulta | Nunca sale |
+|---|---|
+| Folio, nombre **de pila**, total | Apellidos |
+| Los pasos y en cuál va | Dirección de entrega |
+| Tus notas y sus fechas | Correo y teléfono |
+| Quién recibió (ya entregado) | Lo que compró, línea por línea |
+
+### Ojo con los pedidos de mostrador
+
+Un pedido capturado a mano **no trae teléfono**, y sin teléfono el cliente no
+puede consultarlo: la búsqueda no lo va a encontrar nunca. El panel de la suite
+te lo avisa y te deja capturarlo ahí mismo.
+
+Y si ese pedido no se cobró en línea, mientras no publiques nada la consulta dirá
+*"Pago recibido"*, que puede ser falso. La suite te lo marca en rojo hasta que
+publiques el primer aviso.
 
 ---
 

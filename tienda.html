@@ -10,7 +10,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="has-anuncio">
+
+  <!-- ========== BARRA DE ANUNCIOS ========== -->
+  <div class="anuncio" id="anuncio" role="region" aria-label="Anuncios de la tienda">
+    <div class="anuncio__inner">
+      <button class="anuncio__flecha" type="button" data-dir="-1" aria-label="Anuncio anterior">‹</button>
+      <ul class="anuncio__track" id="anuncioTrack">
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V6a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v9"/><path d="M14 8h3.5a1 1 0 0 1 .8.4l2.5 3.3a1 1 0 0 1 .2.6V15"/><path d="M2 15h20"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Envío a domicilio en Cancún, Puerto Morelos, Leona Vicario y Alfredo V. Bonfil</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg><span>Productos digitales a todo México, sin envío</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4-4.2 6-7.5 6-10.5A6 6 0 0 0 6 10.5C6 13.5 8 16.8 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg><span><a href="seguimiento.html">Sigue tu pedido</a> con tu folio y tu teléfono</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4A7.5 7.5 0 1 1 20 11.5z"/></svg><span>¿Dudas con tu pedido? <a href="https://wa.me/529981005174?text=Hola%20Print%20Express,%20tengo%20una%20duda%20de%20la%20tienda" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></span></li>
+      </ul>
+      <button class="anuncio__flecha" type="button" data-dir="1" aria-label="Siguiente anuncio">›</button>
+    </div>
+  </div>
 
   <!-- ========== HEADER ========== -->
   <header class="header" id="header">
@@ -37,13 +51,29 @@
         <a href="index.html">Inicio</a><span aria-hidden="true">›</span><span>Tienda</span>
       </nav>
 
-      <p class="section-tag" data-reveal>Compra en línea</p>
-      <h1 class="section-title" data-reveal>Tienda</h1>
-      <p class="tienda__sub" data-reveal>Elige lo que necesitas y págalo en línea. Los trabajos por metro cuadrado se cotizan según tus medidas.</p>
+      <div class="tienda__head" data-reveal>
+        <h1 class="tienda__h1">Tienda</h1>
+        <p class="tienda__sub">Elige lo que necesitas y págalo en línea. Los trabajos por m² se cotizan según tus medidas.</p>
+      </div>
 
       <div class="pago-aviso" id="pagoAviso" hidden></div>
 
       <div class="tienda__filtros" id="tiendaFiltros" data-reveal></div>
+
+      <div class="tienda__barra" id="tiendaBarra" hidden>
+        <div class="tienda__buscar">
+          <span class="tienda__buscar-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.7-4.7"/></svg></span>
+          <input type="search" id="tiendaBuscar" class="tienda__buscar-input"
+                 placeholder="Buscar un producto…" autocomplete="off" aria-label="Buscar producto">
+        </div>
+        <select id="tiendaOrden" class="tienda__orden" aria-label="Ordenar productos">
+          <option value="rel">Orden sugerido</option>
+          <option value="nombre">Nombre (A–Z)</option>
+          <option value="precio-asc">Precio: menor a mayor</option>
+          <option value="precio-desc">Precio: mayor a menor</option>
+        </select>
+        <span class="tienda__conteo" id="tiendaConteo" aria-live="polite"></span>
+      </div>
 
       <p class="tienda__cargando" id="tiendaCargando">Cargando catálogo…</p>
 
@@ -51,7 +81,8 @@
         <div class="tienda__grid" id="tiendaGrid"></div>
 
         <!-- Carrito -->
-        <aside class="carrito" id="carrito">
+        <aside class="carrito" id="carrito" aria-label="Tu pedido">
+          <button class="carrito__cerrar" id="carritoCerrar" type="button" aria-label="Cerrar el pedido">×</button>
           <h3 class="carrito__titulo">
             Tu pedido
             <span class="carrito__badge" id="carritoBadge" hidden>0</span>
@@ -140,6 +171,7 @@
       <div class="container footer-bar__inner">
         <nav class="pie-legal" aria-label="Enlaces legales">
           <a href="quienes-somos.html">Quiénes somos</a>
+          <a href="seguimiento.html">Seguimiento de pedido</a>
           <a href="preguntas-frecuentes.html">Preguntas frecuentes</a>
           <a href="metodos-de-pago.html">Pago y facturación</a>
           <a href="envios-y-devoluciones.html">Envíos y devoluciones</a>
@@ -151,6 +183,19 @@
       </div>
     </div>
   </footer>
+
+  <!-- Overlay del carrito (drawer en móvil) -->
+  <div class="cart-overlay" id="cartOverlay" hidden></div>
+
+  <!-- FAB del carrito (móvil): abre el pedido como panel -->
+  <button class="fab-cart" id="fabCart" type="button" aria-label="Ver tu pedido" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.2 4l.94 2H21a1 1 0 0 1 .96 1.27l-2.2 7.7A2 2 0 0 1 17.84 16H8.53a2 2 0 0 1-1.95-1.55L4.2 3.4A1 1 0 0 0 3.22 2.6H2a1 1 0 0 1 0-2h1.22a3 3 0 0 1 2.94 2.35L6.2 4z"/></svg>
+    <span class="fab-cart__badge" id="fabCartBadge">0</span>
+    <span class="fab-cart__total" id="fabCartTotal">$0</span>
+  </button>
+
+  <!-- Aviso al agregar -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- WhatsApp FAB -->
   <a href="https://wa.me/529981005174?text=Hola%20Print%20Express,%20quiero%20una%20cotización" target="_blank" rel="noopener" class="fab-wa" aria-label="WhatsApp">

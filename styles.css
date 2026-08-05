@@ -274,6 +274,7 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .pago-aviso{padding:14px 18px;border-radius:var(--radius-sm);margin-bottom:var(--s-md);font-size:.9rem;font-weight:600}
 .pago-aviso--ok{background:#e8f8ef;color:#1a7f45;border:1px solid #b6e6cb}
 .pago-aviso--cancel{background:var(--gray-100);color:var(--gray-700);border:1px solid var(--gray-300)}
+.pago-aviso a{text-decoration:underline;font-weight:700}
 
 .tienda__filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--s-md)}
 .tienda__filtro{font-family:var(--ff-heading);font-size:.75rem;font-weight:700;letter-spacing:.05em;padding:8px 16px;border-radius:40px;border:2px solid var(--gray-100);background:var(--white);color:var(--gray-700);cursor:pointer;transition:var(--ease)}
@@ -697,3 +698,166 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 /* ========== REVEAL ========== */
 [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
 [data-reveal].is-visible{opacity:1;transform:translateY(0)}
+
+/* ========== SEGUIMIENTO DE PEDIDO ========== */
+.segui{padding:calc(72px + var(--s-md)) 0 var(--s-lg);background:var(--white)}
+.segui__wrap{max-width:720px}
+.segui__h1{font-family:var(--ff-heading);font-weight:900;font-size:clamp(1.8rem,4.5vw,2.6rem);color:var(--black);margin-bottom:var(--s-xs)}
+.segui__intro{color:var(--gray-700);font-size:.92rem;margin-bottom:var(--s-md);max-width:56ch}
+
+.segui__form{background:var(--gray-50);border:1px solid var(--gray-300);border-radius:var(--radius);padding:var(--s-md)}
+.segui__campos{display:flex;gap:var(--s-sm);margin-bottom:var(--s-sm)}
+.segui__campo{flex:1;min-width:0}
+.segui__campo--corto{flex:0 0 140px}
+.segui__label{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);margin-bottom:6px}
+.segui__input{width:100%;padding:13px 14px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);background:var(--white);font-size:.95rem;font-weight:600;color:var(--black);transition:var(--ease)}
+.segui__input:focus{border-color:var(--black);box-shadow:0 0 0 3px rgba(255,229,0,.35)}
+.segui__input::placeholder{color:var(--gray-300);font-weight:500}
+.segui__ayuda{font-size:.78rem;color:var(--gray-500);margin-top:var(--s-sm);line-height:1.6}
+.segui__ayuda a{font-weight:700;text-decoration:underline}
+.segui__ayuda code{background:var(--gray-100);padding:1px 5px;border-radius:4px;font-size:.9em}
+.segui__error{margin-top:var(--s-sm);padding:13px 16px;border-radius:var(--radius-sm);background:#fdecec;border:1px solid #f7c3c3;color:#a12727;font-size:.86rem;font-weight:600}
+
+/* ---- Resultado ---- */
+.segui__res{margin-top:var(--s-md);border:1px solid var(--gray-300);border-radius:var(--radius);padding:var(--s-md);box-shadow:var(--shadow)}
+.segui__res-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s-sm);flex-wrap:wrap}
+.segui__res-folio{font-family:var(--ff-heading);font-size:.74rem;font-weight:700;letter-spacing:.1em;color:var(--gray-500)}
+.segui__res-saludo{font-family:var(--ff-heading);font-weight:900;font-size:1.5rem;color:var(--black);line-height:1.2}
+.segui__res-total{text-align:right}
+.segui__res-total span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-500)}
+.segui__res-total strong{font-size:1.25rem;font-weight:900;color:var(--black)}
+.segui__estado{margin-top:var(--s-sm);padding:13px 16px;background:var(--yellow);border-radius:var(--radius-sm);font-weight:700;font-size:.92rem;color:var(--black)}
+
+/* ---- Escalera de pasos ---- */
+.pasos{margin-top:var(--s-md);position:relative}
+.paso{display:flex;gap:14px;padding-bottom:var(--s-sm);position:relative}
+.paso:last-child{padding-bottom:0}
+/* linea que une los puntos */
+.paso:not(:last-child)::before{content:'';position:absolute;left:8px;top:20px;bottom:0;width:2px;background:var(--gray-300)}
+.paso--hecho:not(:last-child)::before{background:var(--black)}
+.paso__punto{flex:0 0 18px;width:18px;height:18px;margin-top:2px;border-radius:50%;border:2px solid var(--gray-300);background:var(--white);position:relative;z-index:1}
+.paso--hecho .paso__punto{background:var(--black);border-color:var(--black)}
+.paso--actual .paso__punto{background:var(--yellow);border-color:var(--black);box-shadow:0 0 0 4px rgba(255,229,0,.35)}
+.paso__label{font-weight:600;font-size:.92rem;color:var(--gray-500);line-height:1.3}
+.paso--hecho .paso__label{color:var(--gray-700)}
+.paso--actual .paso__label{color:var(--black);font-weight:800}
+.paso__fecha{font-size:.75rem;color:var(--gray-500);margin-top:2px}
+
+/* ---- Entrega y bitacora ---- */
+.segui__entrega{margin-top:var(--s-md);padding:14px 16px;background:#e8f8ef;border:1px solid #b6e6cb;border-radius:var(--radius-sm)}
+.segui__entrega h3{font-family:var(--ff-heading);font-size:.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#1a7f45;margin-bottom:3px}
+.segui__entrega p{font-size:.86rem;color:#1a7f45;font-weight:600}
+.segui__h3{font-family:var(--ff-heading);font-size:.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);margin-bottom:var(--s-xs)}
+.segui__bitacora{margin-top:var(--s-md);border-top:1px solid var(--gray-300);padding-top:var(--s-sm)}
+.bitacora__item{padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.bitacora__item:last-child{border-bottom:0;padding-bottom:0}
+.bitacora__cab{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-xs);flex-wrap:wrap}
+.bitacora__cab strong{font-size:.88rem;font-weight:700;color:var(--black)}
+.bitacora__cab span{font-size:.74rem;color:var(--gray-500)}
+.bitacora__nota{margin-top:4px;font-size:.86rem;color:var(--gray-700);line-height:1.6;white-space:pre-line}
+.segui__cierre{margin-top:var(--s-md);font-size:.82rem;color:var(--gray-500)}
+.segui__cierre a{font-weight:700;text-decoration:underline;color:var(--gray-700)}
+
+@media (max-width:560px){
+  .segui__campos{flex-direction:column;gap:12px}
+  .segui__campo--corto{flex:1 1 auto}
+  .segui__form .btn{width:100%;justify-content:center}
+  .segui__res{padding:var(--s-sm)}
+  .segui__res-total{text-align:left}
+}
+
+/* ========== BARRA DE ANUNCIOS ========== */
+/* Franja fija sobre el header. El header baja su top y el contenido de las
+   paginas de tienda suma su alto al offset (body.has-anuncio). */
+.anuncio{position:fixed;top:0;left:0;width:100%;height:38px;z-index:101;background:var(--black);color:var(--white);display:flex;align-items:center}
+.anuncio__inner{display:flex;align-items:center;justify-content:center;gap:10px;width:90%;max-width:1200px;margin:0 auto}
+.anuncio__track{position:relative;flex:1;height:38px;overflow:hidden;text-align:center;list-style:none;margin:0;padding:0}
+.anuncio__track li{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.78rem;font-weight:600;letter-spacing:.01em;padding:0 8px;opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease);pointer-events:none}
+.anuncio__track li.is-on{opacity:1;transform:none;pointer-events:auto}
+.anuncio__track a{color:var(--yellow);text-decoration:underline;font-weight:700}
+.anuncio__flecha{flex-shrink:0;width:26px;height:26px;border-radius:50%;color:rgba(255,255,255,.6);font-size:1.1rem;line-height:1;cursor:pointer;transition:var(--ease)}
+.anuncio__flecha:hover{background:rgba(255,255,255,.12);color:var(--yellow)}
+body.has-anuncio .header{top:38px}
+body.has-anuncio .tienda--pagina,
+body.has-anuncio .ficha,
+body.has-anuncio .pago-pag,
+body.has-anuncio .segui{padding-top:calc(72px + 38px + var(--s-md))}
+@media(max-width:480px){
+  .anuncio__track li{font-size:.7rem}
+  .anuncio__flecha{display:none}
+}
+
+/* ========== BARRA DE HERRAMIENTAS DE LA TIENDA ========== */
+.tienda__barra{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:var(--s-sm)}
+.tienda__buscar{position:relative;flex:1;min-width:210px}
+.tienda__buscar-input{width:100%;padding:11px 14px 11px 40px;border:2px solid var(--gray-100);border-radius:40px;background:var(--white);font-size:.85rem;font-weight:600;color:var(--black);transition:var(--ease)}
+.tienda__buscar-input:focus{border-color:var(--yellow)}
+.tienda__buscar-input::placeholder{color:var(--gray-500);font-weight:500}
+.tienda__buscar-ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--gray-500);pointer-events:none;font-size:.95rem}
+.tienda__orden{padding:11px 34px 11px 14px;border:2px solid var(--gray-100);border-radius:40px;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%231A1A1A' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;font-family:var(--ff-heading);font-size:.75rem;font-weight:700;color:var(--gray-700);cursor:pointer;appearance:none;-webkit-appearance:none}
+.tienda__orden:focus{border-color:var(--yellow);outline:none}
+.tienda__conteo{font-size:.78rem;color:var(--gray-500);white-space:nowrap}
+.tienda__conteo strong{color:var(--black);font-weight:800}
+
+/* ========== TARJETA DE PRODUCTO (imagen + badges) ========== */
+.prod__media{position:relative;aspect-ratio:4/3;border-radius:var(--radius-sm);overflow:hidden;background:linear-gradient(135deg,var(--gray-50),var(--gray-100));display:flex;align-items:center;justify-content:center;margin:-4px -4px 4px}
+.prod__media img{width:100%;height:100%;object-fit:cover}
+.prod__inicial{font-family:var(--ff-display);font-weight:900;font-size:2.6rem;color:var(--gray-300);user-select:none}
+.prod__badges{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 16px)}
+.prod__badges .prod__badge{margin:0}
+.prod__badge--promo{background:var(--yellow);color:var(--black)}
+.prod__ver{position:absolute;bottom:8px;right:8px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:20px;background:rgba(26,26,26,.82);color:var(--white);opacity:0;transform:translateY(4px);transition:var(--ease)}
+.prod:hover .prod__ver{opacity:1;transform:none}
+
+/* ========== FAB CARRITO + STACK DE FLOTANTES ========== */
+.fab-cart{position:fixed;right:26px;bottom:100px;z-index:99;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 16px;border-radius:40px;background:var(--black);color:var(--white);box-shadow:0 6px 26px rgba(26,26,26,.32);cursor:pointer;transition:transform var(--ease),box-shadow var(--ease)}
+.fab-cart:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(26,26,26,.42)}
+.fab-cart.is-bump{animation:fab-bump .4s var(--ease)}
+@keyframes fab-bump{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
+.fab-cart svg{width:22px;height:22px;fill:var(--yellow)}
+.fab-cart__total{font-family:var(--ff-heading);font-weight:800;font-size:.9rem}
+.fab-cart__badge{position:absolute;top:-6px;left:30px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:var(--yellow);color:var(--black);font-size:.68rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--white)}
+/* En escritorio manda el carrito lateral; el FAB no aparece. */
+@media(min-width:901px){.fab-cart{display:none!important}}
+
+/* ========== CARRITO COMO DRAWER (movil) ========== */
+.cart-overlay{position:fixed;inset:0;z-index:205;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity var(--ease),visibility var(--ease)}
+.cart-overlay.is-open{opacity:1;visibility:visible}
+.carrito__cerrar{display:none;position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;color:rgba(255,255,255,.55);font-size:1.6rem;line-height:1;cursor:pointer;transition:var(--ease)}
+.carrito__cerrar:hover{background:rgba(255,255,255,.12);color:var(--white)}
+@media(max-width:900px){
+  .carrito{position:fixed;top:0;right:0;z-index:210;width:min(370px,88vw);height:100dvh;max-height:none;border-radius:0;padding:24px 20px;transform:translateX(105%);transition:transform var(--ease);overflow-y:auto}
+  .carrito.is-open{transform:none}
+  .carrito__cerrar{display:block}
+  .carrito__titulo{padding-right:40px}
+}
+
+/* ========== TOAST (aviso al agregar al carrito) ========== */
+.toast{position:fixed;left:50%;bottom:26px;z-index:250;display:flex;align-items:center;gap:9px;max-width:min(360px,90vw);padding:12px 18px;border-radius:40px;background:var(--black);color:var(--white);font-size:.82rem;font-weight:600;box-shadow:0 8px 30px rgba(26,26,26,.35);transform:translate(-50%,120%);opacity:0;transition:transform .35s var(--ease),opacity .35s var(--ease)}
+.toast.is-on{transform:translate(-50%,0);opacity:1}
+.toast::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--yellow);color:var(--black);font-size:.72rem;font-weight:900;flex-shrink:0}
+@media(max-width:900px){.toast{bottom:162px}}
+
+/* ========== TIENDA COMPACTA (el producto entra antes) ========== */
+/* Menos aire arriba: apenas lo necesario para librar header + anuncio. */
+body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
+.tienda--pagina{padding-top:calc(72px + 10px)}
+.tienda__head{margin-bottom:14px}
+.tienda__h1{font-family:var(--ff-heading);font-weight:900;font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.08;color:var(--black)}
+.tienda__sub{color:var(--gray-500);max-width:600px;font-size:.85rem;margin:6px 0 0;line-height:1.5}
+/* Categorias en una sola fila deslizable (como la nav de categorias del referente) */
+.tienda__filtros{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:12px;padding-bottom:2px}
+.tienda__filtros::-webkit-scrollbar{display:none}
+.tienda__filtro{white-space:nowrap;flex:0 0 auto}
+
+/* ========== ICONOS A MEDIDA (banner + buscador) ========== */
+.anuncio__track li{gap:9px}
+.anuncio__track .ico{width:17px;height:17px;flex-shrink:0;color:var(--yellow)}
+.anuncio__track li span{display:inline}
+.tienda__buscar-ico{display:inline-flex;top:50%;transform:translateY(-50%)}
+.tienda__buscar-ico .ico{width:17px;height:17px;color:var(--gray-500)}
+
+/* ========== PORTADAS POR CATEGORIA (SVG, mientras no hay foto) ========== */
+.prod__media svg.portada,
+.ficha__img svg.portada{width:100%;height:100%;display:block;border-radius:inherit}
+.ficha__img{overflow:hidden;padding:0}

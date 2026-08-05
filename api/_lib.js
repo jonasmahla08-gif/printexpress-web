@@ -45,6 +45,32 @@ const normaliza = s =>
 export const zonaPermitida = localidad =>
   ZONAS_ENTREGA.some(z => normaliza(z) === normaliza(localidad));
 
+/* ============================================================
+   TARIFAS DE ENVÍO (fuente de la verdad)
+   Tarifa fija por localidad para productos físicos. Los digitales
+   no pagan envío. `tienda-comun.js` tiene una copia SOLO para
+   mostrar el costo en pantalla; quien cobra es este archivo.
+
+   >> Montos estimados por cercanía al taller. AJUSTA a tus costos
+      reales editando SOLO esta tabla. La clave es el nombre de la
+      localidad tal como aparece en ZONAS_ENTREGA.
+   ============================================================ */
+export const TARIFAS_ENVIO = {
+  'Leona Vicario':     20,
+  'Alfredo V. Bonfil': 30,
+  'Cancún':            60,
+  'Puerto Morelos':    70
+};
+
+// Costo de envío de una localidad. 0 si no requiere entrega física o si la
+// localidad no está en la tabla (validaEntrega ya habrá rechazado ese caso).
+export function costoEnvio(requiereEntrega, localidad) {
+  if (!requiereEntrega) return 0;
+  const entry = Object.entries(TARIFAS_ENVIO)
+    .find(([z]) => normaliza(z) === normaliza(localidad));
+  return entry ? entry[1] : 0;
+}
+
 export const hoy = () => new Date().toISOString().slice(0, 10);
 
 export function sumaFecha(dias) {

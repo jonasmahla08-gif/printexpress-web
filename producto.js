@@ -4,7 +4,7 @@
    ============================================== */
 (() => {
   const { money, esDigital, esCotizable, UNIDADES,
-          leerCarrito, guardarCarrito, cargarCatalogo, $ } = window.PE;
+          leerCarrito, guardarCarrito, cargarCatalogo, portadaCategoria, $ } = window.PE;
 
   const UNIDAD_LARGA = {
     pieza: 'pieza', ciento: 'ciento (100 piezas)',
@@ -49,7 +49,11 @@
     $('fichaNombre').textContent = p.nombre;
     $('fichaCategoria').textContent = p.categoria;
     $('fichaSku').textContent = p.sku || '';
-    $('fichaInicial').textContent = (p.nombre || '?').trim().charAt(0).toUpperCase();
+    // Foto real si existe; si no, la portada por categoria (misma que la tienda).
+    const img0 = Array.isArray(p.imagenes) && p.imagenes[0] ? p.imagenes[0] : '';
+    $('fichaImg').innerHTML = img0
+      ? `<img src="${img0}" alt="${p.nombre}" loading="lazy">`
+      : portadaCategoria(p.categoria);
 
     // Resumen corto: si el producto aún no tiene ficha, se omite el bloque.
     if (p.descripcion_corta) $('fichaCorta').textContent = p.descripcion_corta;
