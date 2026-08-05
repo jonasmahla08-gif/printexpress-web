@@ -5,7 +5,8 @@
 (() => {
   const { money, esDigital, esCotizable, UNIDADES,
           leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
-          portadaCategoria, $ } = window.PE;
+          portadaCategoria, esComplemento, complementoDisponible,
+          textoComplemento, $ } = window.PE;
 
   let catalogo = [];
   let categoriaActiva = 'todas';
@@ -85,6 +86,7 @@
     const badges = [];
     if (esDigital(p)) badges.push('<span class="prod__badge" title="Se entrega por correo a todo México">Digital</span>');
     if (cotizable) badges.push('<span class="prod__badge prod__badge--promo">Por medida</span>');
+    if (esComplemento(p)) badges.push('<span class="prod__badge">Complemento</span>');
 
     const art = document.createElement('article');
     art.className = 'prod';
@@ -108,17 +110,36 @@
         </div>
       </div>`;
 
+    const pie = art.querySelector('.prod__pie');
+
+    // Minimo informativo: se avisa, no se bloquea.
+    if (!cotizable && p.minimo_piezas > 0) {
+      const min = document.createElement('p');
+      min.className = 'prod__minimo';
+      min.textContent = `Pedido mínimo sugerido: ${p.minimo_piezas} piezas`;
+      pie.appendChild(min);
+    }
+
     const btn = document.createElement('button');
     if (cotizable) {
       btn.className = 'btn btn--outline prod__btn';
       btn.textContent = 'Cotizar';
       btn.addEventListener('click', () => abrirCotizacion(p));
+    } else if (esComplemento(p) && !complementoDisponible(p, catalogo)) {
+      // Complemento sin su producto principal en el carrito.
+      btn.className = 'btn prod__btn';
+      btn.textContent = 'Agregar';
+      btn.disabled = true;
+      const aviso = document.createElement('p');
+      aviso.className = 'prod__minimo prod__minimo--aviso';
+      aviso.textContent = textoComplemento(p);
+      pie.appendChild(aviso);
     } else {
       btn.className = 'btn prod__btn';
       btn.textContent = 'Agregar';
       btn.addEventListener('click', () => agregar(p.id, btn));
     }
-    art.querySelector('.prod__pie').appendChild(btn);
+    pie.appendChild(btn);
     return art;
   }
 
@@ -153,6 +174,8 @@
     const p = catalogo.find(x => x.id === id);
     mostrarToast('Agregado: ' + (p ? p.nombre : 'producto'));
     bumpFab();
+    // Agregar una invitacion habilita su complemento: hay que repintar.
+    if (p && p.grupo_complemento) pintarCatalogo();
 
     if (btn) {
       const txt = btn.textContent;
@@ -205,6 +228,8 @@
           else if (--car[l.id] < 1) delete car[l.id];
           guardarCarrito(car);
           pintarCarrito();
+          // Quitar la invitacion deshabilita su complemento: hay que repintar.
+          pintarCatalogo();
         })
       );
       lista.appendChild(li);

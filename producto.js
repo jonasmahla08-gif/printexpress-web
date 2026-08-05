@@ -4,7 +4,8 @@
    ============================================== */
 (() => {
   const { money, esDigital, esCotizable, UNIDADES,
-          leerCarrito, guardarCarrito, cargarCatalogo, portadaCategoria, $ } = window.PE;
+          leerCarrito, guardarCarrito, cargarCatalogo, portadaCategoria,
+          esComplemento, complementoDisponible, textoComplemento, $ } = window.PE;
 
   const UNIDAD_LARGA = {
     pieza: 'pieza', ciento: 'ciento (100 piezas)',
@@ -13,6 +14,9 @@
 
   let producto = null;
   let cantidad = 1;
+  // El catalogo completo hace falta para saber si el carrito ya cubre el
+  // grupo que habilita un complemento.
+  let catalogoGlobal = [];
 
   const fallar = msg => {
     $('fichaCargando').hidden = true;
@@ -33,6 +37,7 @@
       return fallar('No pudimos cargar el producto en este momento.');
     }
 
+    catalogoGlobal = catalogo;
     producto = catalogo.find(p => p.id === id);
     if (!producto) return fallar('Este producto ya no está disponible.');
 
@@ -90,7 +95,15 @@
       $('fichaNota').hidden = false;
     }
 
-    // Los productos por m2 dependen de las medidas: se cotizan, no se compran.
+    // Minimo sugerido: se informa, no se bloquea.
+    if (p.minimo_piezas > 0 && !esCotizable(p)) {
+      const av = $('fichaAviso');
+      av.textContent = `Pedido mínimo sugerido: ${p.minimo_piezas} piezas (${money(p.minimo_piezas * p.precio)}).`;
+      av.hidden = false;
+    }
+
+    // Se cotiza cuando el precio depende de las medidas (m2) o cuando el
+    // producto no se vende suelto (instalacion: va junto con la lona).
     if (cotizable) {
       $('fichaCantWrap').hidden = true;
       const btn = $('fichaAgregar');
@@ -100,7 +113,19 @@
         location.href = `tienda.html?cotizar=${encodeURIComponent(p.id)}`;
       });
       const av = $('fichaAviso');
-      av.textContent = 'Este trabajo se cobra por metro cuadrado, así que el precio final depende de tus medidas.';
+      av.textContent = p.solo_cotizacion
+        ? 'Este servicio se contrata junto con la lona, y se cotiza con ella según tus medidas.'
+        : 'Este trabajo se cobra por metro cuadrado, así que el precio final depende de tus medidas.';
+      av.hidden = false;
+    } else if (esComplemento(p) && !complementoDisponible(p, catalogoGlobal)) {
+      // Complemento sin su producto principal en el carrito.
+      $('fichaCantWrap').hidden = true;
+      const btn = $('fichaAgregar');
+      btn.textContent = 'Elige primero tu invitación';
+      btn.className = 'btn btn--outline';
+      btn.addEventListener('click', () => { location.href = 'tienda.html'; });
+      const av = $('fichaAviso');
+      av.textContent = textoComplemento(p);
       av.hidden = false;
     } else {
       $('fichaMenos').addEventListener('click', () => setCantidad(cantidad - 1));

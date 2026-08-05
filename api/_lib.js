@@ -93,7 +93,7 @@ export async function preciosReales(supabase, items) {
   const ids = [...new Set(items.map(i => String(i.id)))];
   const { data: productos, error } = await supabase
     .from('catalogo_publico')
-    .select('id,nombre,categoria,unidad,precio')
+    .select('id,nombre,categoria,unidad,precio,solo_cotizacion,complemento_de,grupo_complemento')
     .in('id', ids);
 
   if (error) throw new Error('No se pudo leer el catalogo: ' + error.message);
@@ -107,6 +107,11 @@ export async function preciosReales(supabase, items) {
     if (!p) throw new Error('Producto no disponible: ' + item.id);
     if (p.unidad === 'm2') {
       throw new Error(`"${p.nombre}" se vende por metro cuadrado y requiere cotizacion.`);
+    }
+    // No se vende suelto (ej. instalacion de lona: va junto con la lona, que
+    // tambien se cotiza).
+    if (p.solo_cotizacion) {
+      throw new Error(`"${p.nombre}" solo se contrata por cotizacion.`);
     }
 
     const cantidad = Math.floor(Number(item.cantidad));
@@ -125,6 +130,24 @@ export async function preciosReales(supabase, items) {
       precioUnitario: Number(p.precio),
       importe: redondea(cantidad * Number(p.precio))
     });
+  }
+
+  /* Complementos: hay productos que solo tienen sentido acompanando a otro
+     (el pase suelto es para una invitacion). Se exige que el mismo pedido
+     lleve al menos un producto del grupo que lo habilita. La comprobacion
+     vive aqui y no solo en el navegador: el boton deshabilitado es comodidad,
+     cualquiera puede mandar un POST directo. */
+  const gruposEnPedido = new Set(
+    items.map(i => porId.get(String(i.id))?.grupo_complemento).filter(Boolean)
+  );
+  for (const item of items) {
+    const p = porId.get(String(item.id));
+    const necesita = p?.complemento_de;
+    if (necesita && !gruposEnPedido.has(necesita)) {
+      throw new Error(
+        `"${p.nombre}" es un complemento: agregalo junto con una ${necesita.replace(/es$/, '')}.`
+      );
+    }
   }
 
   const subtotal = redondea(lineas.reduce((s, l) => s + l.importe, 0));

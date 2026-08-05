@@ -137,6 +137,31 @@ actualiza también esos dos.
 es digital. Hay servicios que son físicos (instalación de lonas, laminado de tarjetas).
 La regla va por **categoría**, definida en `CATEGORIAS_DIGITALES`.
 
+### Reglas de venta (complementos, mínimos y solo-cotización)
+
+Se controlan **por producto**, con campos en su `data` (los pone tu suite o
+un UPDATE en Supabase). La vista `catalogo_publico` los publica y
+`api/_lib.js` los **hace cumplir en el servidor**.
+
+| Campo | Qué hace | Hoy lo usan |
+|---|---|---|
+| `soloCotizacion` | No se vende suelto: muestra **Cotizar** en vez de Agregar | GFM-002, GFM-006 (instalación de lona) |
+| `complementoDe` | Solo se agrega si el carrito lleva un producto del grupo | IMP-011 (pase) → `invitaciones` |
+| `grupoComplemento` | Marca al producto **padre** que habilita el complemento | IMP-003 a IMP-010 (invitaciones) |
+| `minimoPiezas` | **Aviso** de pedido mínimo (no bloquea) | IMP-001 (100 piezas) |
+
+**Por qué la instalación se cotiza y no se vende.** Todas las lonas son por
+m², así que nunca entran al carrito. Si la instalación exigiera "una lona en
+el carrito", su botón quedaría muerto: nadie podría agregarla jamás. Se cotiza
+junto con la lona, que es como se contrata en la realidad.
+
+**El complemento se valida en el servidor.** El botón deshabilitado es
+comodidad; `preciosReales()` rechaza un pase sin invitación aunque llegue por
+POST directo, igual que rechaza los productos por m².
+
+Para cambiar qué es complemento de qué, edita esos campos en el producto — no
+hay lista fija en el código.
+
 ### Qué se vende y qué se cotiza
 
 Se decide por la unidad del producto, no por una lista fija:

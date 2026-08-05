@@ -26,8 +26,39 @@ window.PE = (() => {
 
   const UNIDADES = { pieza: 'pieza', ciento: 'ciento', servicio: 'servicio', m2: 'm²' };
 
-  const esDigital   = p => CATEGORIAS_DIGITALES.includes(p.categoria);
-  const esCotizable = p => p.unidad === 'm2';   // requiere medidas
+  const esDigital = p => CATEGORIAS_DIGITALES.includes(p.categoria);
+
+  // Se cotiza cuando el precio depende de las medidas (m2) o cuando el
+  // producto no se vende suelto (instalacion: va junto con la lona, que
+  // tambien se cotiza). La fuente de la verdad es api/_lib.js.
+  const esCotizable = p => p.unidad === 'm2' || p.solo_cotizacion === true;
+
+  /* ---------- Complementos ----------
+     Hay productos que solo tienen sentido acompanando a otro: el pase suelto
+     es para una invitacion. Solo se pueden agregar si el carrito ya lleva un
+     producto del grupo que los habilita. Esto es comodidad visual: quien
+     realmente decide es el servidor. */
+  const esComplemento = p => Boolean(p.complemento_de);
+
+  // Grupos que el carrito ya cubre (ej. {'invitaciones'}).
+  function gruposEnCarrito(catalogo) {
+    const c = leerCarrito();
+    const grupos = new Set();
+    for (const id of Object.keys(c)) {
+      const p = catalogo.find(x => x.id === id);
+      if (p && p.grupo_complemento) grupos.add(p.grupo_complemento);
+    }
+    return grupos;
+  }
+
+  // ¿Se puede agregar este complemento ahora mismo?
+  const complementoDisponible = (p, catalogo) =>
+    !esComplemento(p) || gruposEnCarrito(catalogo).has(p.complemento_de);
+
+  // Texto para el cliente cuando todavia no puede agregarlo.
+  const textoComplemento = p =>
+    `Se agrega junto con una ${String(p.complemento_de || '').replace(/es$/, '')}: ` +
+    `primero elige la tuya.`;
 
   const money = n => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 0 });
 
@@ -113,6 +144,7 @@ window.PE = (() => {
   return {
     SUPABASE_URL, SUPABASE_KEY, ZONAS_ENTREGA, TARIFAS_ENVIO, UNIDADES,
     esDigital, esCotizable, money, costoEnvio,
+    esComplemento, gruposEnCarrito, complementoDisponible, textoComplemento,
     leerCarrito, guardarCarrito, vaciarCarrito, piezasEn,
     cargarCatalogo, detallarCarrito, portadaCategoria, $
   };
