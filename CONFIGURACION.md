@@ -90,6 +90,30 @@ cotizaciones, insumos y notas.
 Si agregas un campo interno a un producto (por ejemplo `costo`), **no** se expondrá:
 la vista `catalogo_publico` solo publica nombre, categoría, unidad y precio.
 
+### Costo de envío
+
+Los productos **físicos** pagan una **tarifa fija según la localidad**. Los
+**digitales no pagan envío**.
+
+| Localidad | Envío |
+|---|---|
+| Leona Vicario | $20 |
+| Alfredo V. Bonfil | $30 |
+| Cancún | $60 |
+| Puerto Morelos | $70 |
+
+> **Estos montos son estimados** por cercanía al taller, puestos para que la
+> tienda no cobrara $0 de envío. **Ajústalos a tus costos reales.**
+
+Se cambian en **un solo lugar**: `TARIFAS_ENVIO` en [`api/_lib.js`](api/_lib.js).
+Ahí es donde se cobra. `tienda-comun.js` tiene una copia **solo para mostrar**
+el costo en la página de pago: si cambias un monto, cámbialo también ahí.
+
+Cómo se cobra: el envío entra a Stripe **como una línea aparte** ("Envío a
+domicilio — Cancún"), así el cliente lo ve desglosado en su recibo. El webhook
+guarda `totales.envio` en el pedido, para que en tu suite quede claro cuánto
+fue producto y cuánto fue envío.
+
 ### Zona de entrega
 
 Los productos **físicos** solo se pueden pagar si la entrega es en:
