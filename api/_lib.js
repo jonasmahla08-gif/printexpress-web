@@ -71,6 +71,25 @@ export function costoEnvio(requiereEntrega, localidad) {
   return entry ? entry[1] : 0;
 }
 
+/* ============================================================
+   PASOS DEL SEGUIMIENTO
+   Lo que el cliente ve, en orden. Fuente de la verdad: la usan
+   /api/estado-pedido (la consulta) y los correos de aviso.
+   DEBE COINCIDIR con PASOS_CLIENTE en la suite de gestion
+   (printexpresspe/src/features/produccion/types.ts).
+   ============================================================ */
+export const PASOS = [
+  { id: 'pago',          label: 'Pago recibido' },
+  { id: 'recibido',      label: 'Pedido recibido' },
+  { id: 'informacion',   label: 'Afinando detalles contigo' },
+  { id: 'produccion',    label: 'En produccion' },
+  { id: 'enviado',       label: 'Enviado' },
+  { id: 'entregado',     label: 'Entregado' },
+];
+
+export const etiquetaPaso = id =>
+  PASOS.find(p => p.id === id)?.label ?? id;
+
 export const hoy = () => new Date().toISOString().slice(0, 10);
 
 export function sumaFecha(dias) {
@@ -210,12 +229,16 @@ export function cors(req, res) {
   const permitidos = [
     'https://printexpressweb.vercel.app',
     'https://jonasmahla08-gif.github.io',
-    'http://localhost:8000'
+    // La suite de gestion llama a /api/aviso-seguimiento desde su dominio.
+    'https://printexpresspe.vercel.app',
+    'http://localhost:8000',
+    'http://localhost:5173'
   ];
   const origin = req.headers.origin;
   if (permitidos.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  // Authorization: la suite manda la sesion del personal en esa cabecera.
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') { res.status(204).end(); return true; }
   return false;
 }

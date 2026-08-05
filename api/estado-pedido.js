@@ -6,17 +6,8 @@
 // Devuelve SOLO lo necesario para el seguimiento. Nunca la direccion
 // completa, el correo ni el telefono: esos datos no salen de la suite.
 
-import { db, cors } from './_lib.js';
-
-// Etiquetas visibles de cada estado del cliente, en orden.
-const PASOS = [
-  { id: 'pago',          label: 'Pago recibido' },
-  { id: 'recibido',      label: 'Pedido recibido' },
-  { id: 'informacion',   label: 'Afinando detalles contigo' },
-  { id: 'produccion',    label: 'En produccion' },
-  { id: 'enviado',       label: 'Enviado' },
-  { id: 'entregado',     label: 'Entregado' },
-];
+// Los pasos visibles viven en _lib.js: los comparte con los correos de aviso.
+import { db, cors, PASOS } from './_lib.js';
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;

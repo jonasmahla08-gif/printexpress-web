@@ -7,6 +7,7 @@
 
 import Stripe from 'stripe';
 import { db, nuevoId, hoy, sumaFecha } from './_lib.js';
+import { enviar, plantillaNotaVenta, plantillaAvisoNegocio } from './_correo.js';
 
 // Stripe firma el cuerpo crudo; si Vercel lo parsea, la firma no coincide.
 export const config = { api: { bodyParser: false } };
@@ -118,6 +119,31 @@ export default async function handler(req, res) {
     if (error) throw new Error('No se pudo guardar el pedido: ' + error.message);
 
     console.log('[webhook] pedido creado', folio);
+
+    /* Correos. Van DESPUES de guardar y en su propio try: si el correo falla,
+       el pedido ya esta cobrado y guardado, y no queremos que Stripe reintente
+       (crearia ruido) por un problema de SMTP. `enviar()` ya traga sus errores;
+       este try es la red por si falla armar la plantilla. */
+    try {
+      const paraPlantilla = { ...pedido, notasCliente: meta.notas || '' };
+
+      if (email) {
+        const { asunto, html } = plantillaNotaVenta(paraPlantilla);
+        await enviar({ para: email, asunto, html });
+      } else {
+        console.warn('[webhook] pedido sin correo, no se envio nota:', folio);
+      }
+
+      const correoNegocio = process.env.CORREO_NEGOCIO;
+      if (correoNegocio) {
+        const { asunto, html } = plantillaAvisoNegocio(paraPlantilla);
+        // responderA: contestar el aviso escribe directo al cliente.
+        await enviar({ para: correoNegocio, asunto, html, responderA: email || undefined });
+      }
+    } catch (e) {
+      console.error('[webhook] error al preparar los correos:', e.message);
+    }
+
     return res.status(200).json({ recibido: true, folio });
   } catch (e) {
     console.error('[webhook]', e);

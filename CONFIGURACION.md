@@ -18,6 +18,50 @@ Agrega estas cuatro y márcalas para *Production* y *Preview*:
 > La `service_role` puede leer y borrar toda tu base. Va **solo** en Vercel,
 > jamás en el HTML ni en el repositorio.
 
+## 1.b Correos automáticos (Gmail)
+
+Los correos salen de **atencionalclienteprintexpress@gmail.com** por SMTP.
+Google **no acepta la contraseña normal** desde un servidor: hay que generar
+una *contraseña de aplicación*, que es distinta y se puede revocar sola.
+
+**Pasos (los haces tú, no me los compartas):**
+
+1. Entra a esa cuenta de Gmail y activa la **verificación en 2 pasos**
+   (myaccount.google.com → Seguridad). Sin esto no aparece el siguiente paso.
+2. Ve a **myaccount.google.com/apppasswords**, crea una para "Print Express
+   web" y copia los **16 caracteres** que te da.
+3. En Vercel → proyecto **printexpress-web** → Settings → Environment
+   Variables, agrega estas tres para *Production* y *Preview*:
+
+| Variable | Valor |
+|---|---|
+| `SMTP_USER` | `atencionalclienteprintexpress@gmail.com` |
+| `SMTP_PASS` | la contraseña de aplicación de 16 caracteres. **Secreta.** |
+| `CORREO_NEGOCIO` | a dónde te llegan los avisos de pedido nuevo |
+
+4. Vuelve a desplegar para que tome las variables.
+
+> Si falta `SMTP_USER` o `SMTP_PASS`, **no truena nada**: los pedidos se cobran
+> y se guardan igual, solo que no sale el correo (queda anotado en los logs).
+
+### Qué correos se mandan
+
+| Cuándo | A quién | Qué lleva |
+|---|---|---|
+| Pago confirmado | Cliente | Nota de venta: folio, líneas, subtotal, envío, total, entrega y enlace de seguimiento con sus 4 dígitos |
+| Pago confirmado | `CORREO_NEGOCIO` | Pedido nuevo: cliente, teléfono con enlace a WhatsApp, qué pidió, total y dirección |
+| Publicas un estado en la suite | Cliente | El estado nuevo y tu nota tal cual, con enlace al seguimiento |
+
+El tercero es **opcional en cada publicación**: hay una casilla en el panel de
+Seguimiento, marcada por omisión cuando el pedido trae correo.
+
+> **Un correo que falla nunca tumba una venta.** El envío ocurre después de
+> guardar el pedido y sus errores se registran sin propagarse, para que Stripe
+> no reintente el webhook por un problema de SMTP.
+
+**Límite de Gmail:** unos 500 correos al día. De sobra para el volumen actual;
+si algún día se queda corto, se cambia el proveedor tocando solo `_correo.js`.
+
 ## 2. Webhook de Stripe
 
 Stripe → Developers → Webhooks → *Add endpoint*:

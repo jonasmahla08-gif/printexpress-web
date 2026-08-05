@@ -6,6 +6,7 @@
   "description": "Sitio publico de Print Express: catalogo, tienda y cotizaciones",
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
+    "nodemailer": "^9.0.4",
     "stripe": "^16.12.0"
   }
 }
