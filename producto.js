@@ -4,9 +4,9 @@
    ============================================== */
 (() => {
   const { money, esDigital, esCotizable, UNIDADES,
-          leerCarrito, guardarCarrito, cargarCatalogo, portadaCategoria,
-          esComplemento, complementoDisponible, textoComplemento,
-          fotoPrincipal, urlImagen, $ } = window.PE;
+          leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
+          portadaCategoria, esComplemento, complementoDisponible,
+          textoComplemento, fotoPrincipal, urlImagen, $ } = window.PE;
 
   const UNIDAD_LARGA = {
     pieza: 'pieza', ciento: 'ciento (100 piezas)',
@@ -48,6 +48,7 @@
 
     pintar();
     pintarRelacionados(catalogo);
+    actualizarPagar(false); // por si ya venia con productos en el carrito
   }
 
   function pintar() {
@@ -159,6 +160,24 @@
       btn.textContent = 'Agregar al pedido';
       btn.disabled = false;
     }, 1200);
+
+    actualizarPagar(true); // muestra/actualiza el boton flotante y lo resalta
+  }
+
+  // Boton flotante "Ir a pagar": visible solo cuando hay algo en el carrito.
+  function actualizarPagar(resaltar) {
+    const f = $('fabPagar');
+    if (!f) return;
+    const { total, piezas } = detallarCarrito(catalogoGlobal);
+    f.hidden = piezas === 0;
+    if (piezas === 0) return;
+    $('fabPagarBadge').textContent = piezas;
+    $('fabPagarTotal').textContent = money(total);
+    if (resaltar) {
+      f.classList.remove('is-bump');
+      void f.offsetWidth;
+      f.classList.add('is-bump');
+    }
   }
 
   /* Otros productos de la misma categoria, para no dejar la ficha sin salida. */
