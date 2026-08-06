@@ -199,6 +199,13 @@
     $('carritoVacio').hidden = piezas > 0;
     $('carritoPie').hidden = piezas === 0;
 
+    // Contador del boton "Ver carrito" de la barra (visible en todo tamano).
+    const barraNum = $('barraCarritoNum');
+    if (barraNum) {
+      barraNum.textContent = piezas;
+      barraNum.hidden = piezas === 0;
+    }
+
     // FAB del carrito (solo actua en movil; en escritorio lo oculta el CSS).
     const fab = $('fabCart');
     if (fab) {
@@ -255,6 +262,20 @@
     ov.classList.remove('is-open');
     setTimeout(() => { ov.hidden = true; }, 300);
     document.body.style.overflow = '';
+  }
+
+  // Boton "Ver carrito" de la barra. En movil abre el drawer; en escritorio,
+  // donde el carrito ya es una columna fija, lo trae a la vista y lo resalta.
+  function verCarrito() {
+    if (window.matchMedia('(max-width:900px)').matches) {
+      abrirDrawer();
+    } else {
+      const c = $('carrito');
+      c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      c.classList.remove('is-flash');
+      void c.offsetWidth;
+      c.classList.add('is-flash');
+    }
   }
 
   function bumpFab() {
@@ -388,6 +409,7 @@
 
     // Carrito flotante y su drawer.
     $('fabCart').addEventListener('click', abrirDrawer);
+    $('btnVerCarrito').addEventListener('click', verCarrito);
     $('carritoCerrar').addEventListener('click', cerrarDrawer);
     $('cartOverlay').addEventListener('click', cerrarDrawer);
 

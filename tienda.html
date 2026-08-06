@@ -73,6 +73,11 @@
           <option value="precio-desc">Precio: mayor a menor</option>
         </select>
         <span class="tienda__conteo" id="tiendaConteo" aria-live="polite"></span>
+        <button type="button" class="tienda__vercarrito" id="btnVerCarrito" aria-label="Ver tu carrito">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.2l2 12.5a1.5 1.5 0 0 0 1.5 1.3h9.1a1.5 1.5 0 0 0 1.5-1.2L20 7H5.2"/></svg>
+          <span>Ver carrito</span>
+          <span class="tienda__vercarrito-num" id="barraCarritoNum" hidden>0</span>
+        </button>
       </div>
 
       <p class="tienda__cargando" id="tiendaCargando">Cargando catálogo…</p>
