@@ -80,6 +80,28 @@ export async function enviar({ para, asunto, html, responderA }) {
   }
 }
 
+/**
+ * Igual que enviar(), pero DEVUELVE el error exacto de SMTP en vez de tragarlo.
+ * Solo para el endpoint de prueba: asi el error (auth invalida, host malo…)
+ * se ve en pantalla y no hay que bucear en los logs.
+ */
+export async function enviarDiagnostico({ para, asunto, html }) {
+  const t = transporte();
+  if (!t) return { ok: false, error: 'Faltan SMTP_USER o SMTP_PASS en Vercel.' };
+  try {
+    await t.sendMail({
+      from: remitente(),
+      to: para,
+      subject: asunto,
+      html,
+      replyTo: process.env.SMTP_REPLY_TO || process.env.SMTP_FROM || process.env.SMTP_USER,
+    });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
 /* ---------- Utilidades de plantilla ---------- */
 const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;')
