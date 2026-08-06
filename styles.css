@@ -980,3 +980,12 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
 .sug__nombre{font-size:.85rem;font-weight:600;color:var(--black)}
 .sug__precio{font-size:.85rem;font-weight:800;color:var(--black);white-space:nowrap}
 .sug__nota{font-size:.72rem;color:var(--gray-500);margin-top:8px}
+
+/* El menú del header pasa a hamburguesa antes: con 5 enlaces + logo no caben
+   inline en pantallas medianas (~770–950px) y se desacomodaban. */
+@media(max-width:960px){
+  .burger{display:flex}
+  .header__nav{position:fixed;top:72px;left:0;width:100%;background:var(--white);flex-direction:column;align-items:center;gap:0;max-height:0;overflow:hidden;transition:max-height .45s ease,box-shadow .3s;margin-left:0}
+  .header__nav.is-open{max-height:320px;box-shadow:0 10px 30px rgba(26,26,26,.08)}
+  .header__link{padding:14px 0;font-size:.9rem}
+}
