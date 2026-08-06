@@ -6,4 +6,4 @@ Allow: /
 Disallow: /pago
 Disallow: /api/
 
-Sitemap: https://printexpressweb.vercel.app/sitemap.xml
+Sitemap: https://printexpressweb.com/sitemap.xml

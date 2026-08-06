@@ -12,7 +12,7 @@
 import nodemailer from 'nodemailer';
 import { etiquetaPaso } from './_lib.js';
 
-const SITIO = 'https://printexpressweb.vercel.app';
+const SITIO = 'https://printexpressweb.com';
 const WHATSAPP = '529981005174';
 
 /* ---------- Transporte ---------- */

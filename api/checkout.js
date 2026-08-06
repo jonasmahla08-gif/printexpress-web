@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     const envio = costoEnvio(requiereEntrega, entrega.localidad);
     const totalConEnvio = totales.total + envio;
 
-    const origen = req.headers.origin || 'https://printexpressweb.vercel.app';
+    const origen = req.headers.origin || 'https://printexpressweb.com';
 
     // Lineas de producto + una linea de envio cuando aplica.
     const line_items = lineas.map(l => ({

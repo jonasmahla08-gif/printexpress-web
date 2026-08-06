@@ -896,3 +896,25 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
   .tienda__vercarrito span:not(.tienda__vercarrito-num){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
   .tienda__vercarrito{padding:11px 14px}
 }
+
+/* ========== BOTÓN FLOTANTE "IR A PAGAR" (ficha de producto) ==========
+   La ficha no tiene carrito lateral ni drawer, así que este es el único
+   camino al pago desde ahí. Visible en todos los tamaños (a diferencia del
+   FAB de la tienda, que en escritorio usa la columna lateral). Se apila
+   encima del botón de WhatsApp. */
+.fab-pagar{position:fixed;right:26px;bottom:100px;z-index:99;display:inline-flex;
+  align-items:center;gap:9px;height:54px;padding:0 20px;border-radius:40px;
+  background:var(--black);color:var(--white);box-shadow:0 6px 26px rgba(26,26,26,.34);
+  cursor:pointer;transition:transform var(--ease),box-shadow var(--ease)}
+.fab-pagar:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(26,26,26,.44)}
+.fab-pagar svg{width:22px;height:22px;stroke:var(--yellow)}
+.fab-pagar__txt{font-family:var(--ff-heading);font-weight:800;font-size:.82rem;letter-spacing:.03em}
+.fab-pagar__total{font-family:var(--ff-heading);font-weight:800;font-size:.9rem;color:var(--yellow)}
+.fab-pagar__badge{position:absolute;top:-6px;left:26px;min-width:20px;height:20px;padding:0 5px;
+  border-radius:20px;background:var(--yellow);color:var(--black);font-size:.68rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--white)}
+.fab-pagar.is-bump{animation:fab-bump .4s var(--ease)}
+@media(max-width:480px){
+  .fab-pagar{height:50px;padding:0 16px}
+  .fab-pagar__txt{display:none}
+}

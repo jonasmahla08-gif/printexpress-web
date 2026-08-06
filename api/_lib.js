@@ -227,6 +227,10 @@ export function limpiaContacto(body) {
 
 export function cors(req, res) {
   const permitidos = [
+    // Dominio propio (principal) y su www.
+    'https://printexpressweb.com',
+    'https://www.printexpressweb.com',
+    // Se mantiene el .vercel.app: sigue sirviendo durante la transicion.
     'https://printexpressweb.vercel.app',
     'https://jonasmahla08-gif.github.io',
     // La suite de gestion llama a /api/aviso-seguimiento desde su dominio.
