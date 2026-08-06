@@ -46,7 +46,7 @@ button,input,textarea,select{font:inherit;border:none;outline:none;background:no
 .header{position:fixed;top:0;left:0;width:100%;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(26,26,26,.06);transition:box-shadow var(--ease)}
 .header--scrolled{box-shadow:0 2px 28px rgba(26,26,26,.1)}
 .header__inner{display:flex;align-items:center;justify-content:space-between;height:72px;position:relative}
-.header__logo{position:absolute;left:50%;transform:translateX(-50%)}
+.header__logo{display:inline-flex;align-items:center}
 .header__logo img{height:28px;width:auto}
 .header__nav{display:flex;gap:var(--s-md);margin-left:auto}
 .header__link{font-family:var(--ff-heading);font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--black);position:relative;padding:4px 0}
