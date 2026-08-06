@@ -134,7 +134,11 @@ export default async function handler(req, res) {
         console.warn('[webhook] pedido sin correo, no se envio nota:', folio);
       }
 
-      const correoNegocio = process.env.CORREO_NEGOCIO;
+      // CORREO_NEGOCIO admite VARIOS destinatarios separados por coma
+      // (ej. "ventas@printexpressweb.com, atencion...@gmail.com"): el aviso
+      // de venta nueva llega a todos. Se limpian espacios y vacios.
+      const correoNegocio = (process.env.CORREO_NEGOCIO || '')
+        .split(',').map(s => s.trim()).filter(Boolean).join(', ');
       if (correoNegocio) {
         const { asunto, html } = plantillaAvisoNegocio(paraPlantilla);
         // responderA: contestar el aviso escribe directo al cliente.
