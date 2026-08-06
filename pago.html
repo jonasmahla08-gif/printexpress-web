@@ -35,6 +35,7 @@
       <nav class="header__nav" id="mainNav">
         <a href="index.html#servicios" class="header__link">Servicios</a>
         <a href="tienda.html" class="header__link">Tienda</a>
+        <a href="seguimiento.html" class="header__link">Mis pedidos</a>
         <a href="index.html#portafolio" class="header__link">Portafolio</a>
         <a href="index.html#contacto" class="header__link">Contacto</a>
       </nav>
@@ -133,6 +134,12 @@
           <p class="carrito__error" id="checkoutError" hidden></p>
 
           <button class="btn btn--block" id="btnPagar" disabled>Pagar con tarjeta</button>
+
+          <div class="pago-tarjetas" aria-label="Tarjetas aceptadas">
+            <svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visa"><rect width="40" height="26" rx="4" fill="#fff" stroke="#e5e5e5"/><text x="20" y="17.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="10" font-weight="700" font-style="italic" fill="#1a1f71">VISA</text></svg>
+            <svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mastercard"><rect width="40" height="26" rx="4" fill="#fff" stroke="#e5e5e5"/><circle cx="16.5" cy="13" r="7" fill="#eb001b"/><circle cx="23.5" cy="13" r="7" fill="#f79e1b" fill-opacity=".9"/></svg>
+            <svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="American Express"><rect width="40" height="26" rx="4" fill="#2e77bc"/><text x="20" y="16.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" fill="#fff">AMEX</text></svg>
+          </div>
 
           <p class="pago-seguro">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>

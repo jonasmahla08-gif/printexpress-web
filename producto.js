@@ -6,7 +6,7 @@
   const { money, esDigital, esCotizable, UNIDADES,
           leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
           portadaCategoria, esComplemento, complementoDisponible,
-          textoComplemento, fotoPrincipal, urlImagen, $ } = window.PE;
+          textoComplemento, fotoPrincipal, urlImagen, procesoDe, $ } = window.PE;
 
   const UNIDAD_LARGA = {
     pieza: 'pieza', ciento: 'ciento (100 piezas)',
@@ -99,6 +99,31 @@
     if (p.nota) {
       $('fichaNota').textContent = p.nota;
       $('fichaNota').hidden = false;
+    }
+
+    // Proceso de compra: qué sigue después de pagar (da confianza).
+    const proc = procesoDe(p);
+    if (proc) {
+      $('fichaProcesoTitulo').textContent = proc.titulo;
+      const ol = $('fichaProcesoPasos');
+      ol.innerHTML = '';
+      proc.pasos.forEach(([titulo, detalle]) => {
+        const li = document.createElement('li');
+        li.className = 'proceso__paso';
+        const t = document.createElement('strong');
+        t.textContent = titulo;
+        const d = document.createElement('span');
+        d.textContent = detalle;
+        li.append(t, d);
+        ol.appendChild(li);
+      });
+      if (proc.enviar) {
+        const e = $('fichaProcesoEnviar');
+        e.innerHTML = '<strong>Qué necesitamos de ti:</strong> ' +
+          proc.enviar.replace(/[<>]/g, '');
+        e.hidden = false;
+      }
+      $('fichaProceso').hidden = false;
     }
 
     // Minimo sugerido: se informa, no se bloquea.

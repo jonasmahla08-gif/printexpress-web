@@ -4,14 +4,17 @@
    ============================================== */
 (() => {
   const { money, esDigital, esCotizable, UNIDADES,
-          leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
+          leerCarrito, guardarCarrito, vaciarCarrito, cargarCatalogo, detallarCarrito,
           portadaCategoria, esComplemento, complementoDisponible,
-          textoComplemento, fotoPrincipal, $ } = window.PE;
+          textoComplemento, fotoPrincipal, tipoProceso, PROCESOS, $ } = window.PE;
 
   let catalogo = [];
   let categoriaActiva = 'todas';
   let busqueda = '';
   let orden = 'rel';
+  // Ids del carrito al volver de un pago exitoso (para el panel post-compra),
+  // capturados ANTES de vaciar el carrito.
+  let compraSnapshot = null;
 
   const normaliza = s =>
     String(s || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -366,21 +369,94 @@
   function avisoPago() {
     const estado = new URLSearchParams(location.search).get('pago');
     if (!estado) return;
-    const aviso = $('pagoAviso');
     if (estado === 'ok') {
-      aviso.className = 'pago-aviso pago-aviso--ok';
-      // Es el momento en que mas le sirve el enlace: acaba de pagar y quiere
-      // saber que sigue. El folio le llega por correo.
-      aviso.innerHTML =
-        '✓ ¡Pago recibido! Tu pedido ya entró a producción. Te contactamos con los detalles.<br>' +
-        'Puedes <a href="seguimiento.html">seguir tu pedido aquí</a> con el folio de tu correo.';
-      window.PE.vaciarCarrito();
-    } else {
-      aviso.className = 'pago-aviso pago-aviso--cancel';
-      aviso.textContent = 'Pago cancelado. Tu carrito sigue disponible cuando quieras retomarlo.';
+      // Guardamos qué compró ANTES de vaciar; el panel completo se muestra
+      // cuando el catálogo ya cargó (para saber qué proceso explicar).
+      compraSnapshot = Object.keys(leerCarrito());
+      return;
     }
+    const aviso = $('pagoAviso');
+    aviso.className = 'pago-aviso pago-aviso--cancel';
+    aviso.textContent = 'Pago cancelado. Tu carrito sigue disponible cuando quieras retomarlo.';
     aviso.hidden = false;
     history.replaceState({}, '', location.pathname);
+  }
+
+  /* ---------- Panel post-compra ----------
+     Que el cliente NUNCA quede sin saber qué hacer: qué enviar, revisar su
+     correo, seguir su pedido; y confianza en el proceso de servicios/web. */
+  const WA_COMPRA = 'https://wa.me/529981005174?text=' +
+    encodeURIComponent('Hola Print Express, acabo de hacer un pedido en línea y quiero darle seguimiento / enviar mi material.');
+
+  function bloqueProceso(tipo) {
+    const proc = PROCESOS[tipo];
+    if (!proc) return '';
+    const pasos = proc.pasos.map(([t, d], i) => `
+      <li class="cpanel__paso">
+        <span class="cpanel__num">${i + 1}</span>
+        <div><strong>${esc(t)}</strong><span>${esc(d)}</span></div>
+      </li>`).join('');
+    return `
+      <div class="cpanel__proceso">
+        <h4 class="cpanel__h4">${esc(proc.titulo)}</h4>
+        <ol class="cpanel__pasos">${pasos}</ol>
+        <p class="cpanel__enviar"><strong>Qué necesitamos de ti:</strong> ${esc(proc.enviar)}</p>
+      </div>`;
+  }
+
+  function mostrarPanelCompra(ids) {
+    const tipos = new Set();
+    (ids || []).forEach(id => {
+      const p = catalogo.find(x => x.id === id);
+      if (p) tipos.add(tipoProceso(p));
+    });
+    if (!tipos.size) tipos.add('fisico'); // por si el carrito ya no estaba
+
+    const procesos = [...tipos].map(bloqueProceso).join('');
+
+    const ov = document.createElement('div');
+    ov.className = 'cpanel-ov';
+    ov.innerHTML = `
+      <div class="cpanel" role="dialog" aria-modal="true" aria-label="Compra confirmada">
+        <button class="cpanel__x" type="button" aria-label="Cerrar">×</button>
+        <div class="cpanel__head">
+          <div class="cpanel__check" aria-hidden="true">✓</div>
+          <h3 class="cpanel__titulo">¡Gracias por tu compra!</h3>
+          <p class="cpanel__sub">Tu pago se recibió y tu pedido ya está en nuestras manos.</p>
+        </div>
+
+        <div class="cpanel__mail">
+          <strong>📧 Revisa tu correo</strong>
+          <span>Te enviamos tu <b>nota de venta</b> con el <b>folio</b> del pedido. Si no lo ves en unos minutos, revisa la carpeta de <b>spam</b>.</span>
+        </div>
+
+        ${procesos}
+
+        <div class="cpanel__acciones">
+          <a class="btn btn--block" href="${WA_COMPRA}" target="_blank" rel="noopener">Enviar mi material por WhatsApp</a>
+          <a class="btn btn--outline btn--block" href="seguimiento.html">Seguir mi pedido</a>
+        </div>
+        <p class="cpanel__pie">También puedes responder al correo de tu compra para mandarnos tus archivos o dudas.</p>
+      </div>`;
+
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+
+    const cerrar = () => {
+      ov.remove();
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onEsc);
+    };
+    const onEsc = e => { if (e.key === 'Escape') cerrar(); };
+    ov.querySelector('.cpanel__x').addEventListener('click', cerrar);
+    ov.addEventListener('click', e => { if (e.target === ov) cerrar(); });
+    document.addEventListener('keydown', onEsc);
+
+    // Ya se mostró: se vacía el carrito y se limpia la URL.
+    vaciarCarrito();
+    pintarCarrito();
+    history.replaceState({}, '', location.pathname);
+    compraSnapshot = null;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -415,6 +491,8 @@
 
     avisoPago();
     iniciar().then(() => {
+      // Panel post-compra: se muestra ya con el catálogo cargado.
+      if (compraSnapshot) { mostrarPanelCompra(compraSnapshot); return; }
       // La ficha manda aqui con ?cotizar= cuando el producto es por m2.
       const pedir = new URLSearchParams(location.search).get('cotizar');
       if (!pedir) return;

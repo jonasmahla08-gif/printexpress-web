@@ -160,11 +160,59 @@ window.PE = (() => {
     </svg>`;
   }
 
+  /* ---------- Proceso de compra por tipo de producto ----------
+     Lo que sigue DESPUES de pagar, para que el cliente nunca quede sin saber
+     que hacer y para dar confianza en los servicios (diseno y web). Lo usan
+     la ficha del producto y el panel post-compra. */
+  function tipoProceso(p) {
+    if (p.categoria === 'Desarrollo web') return 'web';
+    if (p.categoria === 'Diseno grafico' || p.categoria === 'Invitaciones digitales') return 'diseno';
+    return 'fisico'; // impresion, papeleria, gran formato, agendas
+  }
+
+  const PROCESOS = {
+    fisico: {
+      titulo: 'Cómo funciona tu pedido',
+      enviar: 'Tu archivo listo para imprimir: PDF en alta resolución con 3 mm de margen. También aceptamos JPG, PNG, AI o PSD.',
+      pasos: [
+        ['Pagas en línea', 'Tu pago queda protegido por Stripe.'],
+        ['Nos envías tu archivo', 'Por WhatsApp o respondiendo al correo de tu compra.'],
+        ['Revisamos antes de imprimir', 'Verificamos resolución, medidas y color, y te confirmamos.'],
+        ['Producimos tu pedido', 'Entra al taller una vez que apruebas el archivo.'],
+        ['Lo recibes', 'Entrega en tu zona o listo para recoger. Lo sigues en línea con tu folio.']
+      ]
+    },
+    diseno: {
+      titulo: 'Cómo trabajamos tu diseño',
+      enviar: 'Tus ideas, textos, logo y referencias que te gusten. Con eso arrancamos; si no tienes algo, te guiamos.',
+      pasos: [
+        ['Pagas en línea', 'Tu pago queda protegido por Stripe.'],
+        ['Tomamos tu brief', 'Te contactamos por WhatsApp: qué quieres, textos y referencias.'],
+        ['Primera propuesta', 'Te enviamos un primer diseño para tu revisión.'],
+        ['Ajustes contigo', 'Lo afinamos hasta que quede como lo imaginas.'],
+        ['Archivos finales', 'Recibes tus archivos listos para imprimir o publicar.']
+      ]
+    },
+    web: {
+      titulo: 'Cómo construimos tu sitio',
+      enviar: 'Tu logo, textos, fotos y ejemplos de sitios que te gusten. Si no los tienes, te ayudamos a definirlos.',
+      pasos: [
+        ['Pagas en línea', 'Tu pago queda protegido por Stripe. Es el inicio del proyecto.'],
+        ['Platicamos tu proyecto', 'Agendamos una llamada para entender tu negocio y tus objetivos.'],
+        ['Diseño y desarrollo', 'Construimos tu sitio y te mostramos avances para tu visto bueno.'],
+        ['Revisiones y pruebas', 'Ajustamos detalles y probamos en celular y computadora.'],
+        ['Publicamos tu sitio', 'Lo ponemos en línea y te enseñamos a administrarlo.']
+      ]
+    }
+  };
+
+  const procesoDe = p => PROCESOS[tipoProceso(p)];
+
   return {
     SUPABASE_URL, SUPABASE_KEY, ZONAS_ENTREGA, TARIFAS_ENVIO, UNIDADES,
     esDigital, esCotizable, money, costoEnvio,
     esComplemento, gruposEnCarrito, complementoDisponible, textoComplemento,
-    urlImagen, fotoPrincipal,
+    urlImagen, fotoPrincipal, tipoProceso, procesoDe, PROCESOS,
     leerCarrito, guardarCarrito, vaciarCarrito, piezasEn,
     cargarCatalogo, detallarCarrito, portadaCategoria, $
   };

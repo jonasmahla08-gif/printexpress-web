@@ -918,3 +918,43 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
   .fab-pagar{height:50px;padding:0 16px}
   .fab-pagar__txt{display:none}
 }
+
+/* ========== PROCESO DE COMPRA (ficha de producto) ========== */
+.ficha__proceso{margin-top:var(--s-md)}
+.proceso{list-style:none;margin-top:var(--s-xs);display:flex;flex-direction:column;gap:12px;counter-reset:paso}
+.proceso__paso{position:relative;padding-left:40px;counter-increment:paso}
+.proceso__paso::before{content:counter(paso);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:var(--black);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.proceso__paso strong{display:block;font-size:.92rem;color:var(--black)}
+.proceso__paso span{display:block;font-size:.82rem;color:var(--gray-500);margin-top:2px;line-height:1.5}
+.proceso__enviar{margin-top:14px;padding:12px 14px;background:var(--gray-50);border-left:3px solid var(--yellow);border-radius:6px;font-size:.85rem;color:var(--gray-700);line-height:1.55}
+
+/* ========== PANEL POST-COMPRA (modal al volver de Stripe) ========== */
+.cpanel-ov{position:fixed;inset:0;z-index:300;background:rgba(26,26,26,.6);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;animation:cpanel-fade .2s ease}
+@keyframes cpanel-fade{from{opacity:0}to{opacity:1}}
+.cpanel{position:relative;width:100%;max-width:540px;background:#fff;border-radius:16px;padding:28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto}
+.cpanel__x{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.7rem;line-height:1;color:var(--gray-500);cursor:pointer}
+.cpanel__x:hover{color:var(--black)}
+.cpanel__head{text-align:center;margin-bottom:18px}
+.cpanel__check{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#e8f8ef;color:#1a7f45;font-size:1.8rem;font-weight:900;display:flex;align-items:center;justify-content:center}
+.cpanel__titulo{font-family:var(--ff-heading);font-weight:900;font-size:1.4rem;color:var(--black)}
+.cpanel__sub{color:var(--gray-500);font-size:.9rem;margin-top:4px}
+.cpanel__mail{display:flex;flex-direction:column;gap:3px;background:var(--yellow);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.cpanel__mail strong{font-size:.95rem;color:var(--black)}
+.cpanel__mail span{font-size:.84rem;color:#5c5400;line-height:1.5}
+.cpanel__proceso{border-top:1px solid var(--gray-100);padding-top:16px;margin-top:4px}
+.cpanel__h4{font-family:var(--ff-heading);font-weight:800;font-size:1rem;color:var(--black);margin-bottom:12px}
+.cpanel__pasos{list-style:none;display:flex;flex-direction:column;gap:12px}
+.cpanel__paso{display:flex;gap:12px;align-items:flex-start}
+.cpanel__num{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--black);color:var(--yellow);font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.cpanel__paso strong{display:block;font-size:.88rem;color:var(--black)}
+.cpanel__paso span{display:block;font-size:.8rem;color:var(--gray-500);margin-top:1px;line-height:1.5}
+.cpanel__enviar{margin-top:12px;padding:11px 13px;background:var(--gray-50);border-left:3px solid var(--yellow);border-radius:6px;font-size:.82rem;color:var(--gray-700);line-height:1.5}
+.cpanel__acciones{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.cpanel__acciones .btn{width:100%;justify-content:center}
+.cpanel .btn--outline{color:var(--black);border-color:var(--gray-300);background:transparent}
+.cpanel .btn--outline:hover{background:var(--black);border-color:var(--black);color:var(--yellow)}
+.cpanel__pie{text-align:center;font-size:.78rem;color:var(--gray-500);margin-top:12px;line-height:1.5}
+
+/* ========== LOGOS DE TARJETAS (pago) ========== */
+.pago-tarjetas{display:flex;align-items:center;gap:7px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
+.pago-tarjetas svg{height:26px;width:auto;display:block}

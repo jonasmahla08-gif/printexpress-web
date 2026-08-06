@@ -121,9 +121,10 @@ const marco = (titulo, cuerpo) => `<!DOCTYPE html>
 <div style="margin:0;padding:24px 12px;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:10px;overflow:hidden;">
     <tr>
-      <td style="background:#1A1A1A;padding:22px 26px;">
-        <div style="color:#FFE500;font-size:20px;font-weight:bold;letter-spacing:.5px;">PRINT EXPRESS</div>
-        <div style="color:#ffffff;font-size:13px;margin-top:3px;">${esc(titulo)}</div>
+      <td style="background:#FFE500;padding:20px 26px;">
+        <img src="${SITIO}/logo.png" alt="Print Express" width="150"
+             style="display:block;border:0;height:auto;max-width:150px;">
+        <div style="color:#1A1A1A;font-size:13px;margin-top:7px;font-weight:600;">${esc(titulo)}</div>
       </td>
     </tr>
     <tr><td style="padding:26px;color:#1A1A1A;font-size:14px;line-height:1.6;">${cuerpo}</td></tr>
