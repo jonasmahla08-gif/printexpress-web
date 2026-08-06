@@ -6,7 +6,9 @@
   const { money, esDigital, esCotizable, UNIDADES,
           leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
           portadaCategoria, esComplemento, complementoDisponible,
-          textoComplemento, fotoPrincipal, urlImagen, procesoDe, $ } = window.PE;
+          textoComplemento, fotoPrincipal, urlImagen, procesoDe,
+          tienePapeles, papelMasBarato, papelDe, claveCarrito,
+          tieneCaras, caraDefault, precioFinal, $ } = window.PE;
 
   const UNIDAD_LARGA = {
     pieza: 'pieza', ciento: 'ciento (100 piezas)',
@@ -17,7 +19,65 @@
   const escAttr = s => String(s ?? '')
     .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+  /* ---------- SEO dinámico de la ficha ----------
+     Google indexa cada producto con su precio, imagen y descripción; ayuda a
+     salir en búsquedas y a mostrar resultados enriquecidos. */
+  const SITIO = 'https://printexpressweb.com';
+
+  function setMeta(sel, attr, val, content) {
+    let m = document.head.querySelector(sel);
+    if (!m) { m = document.createElement('meta'); m.setAttribute(attr, val); document.head.appendChild(m); }
+    m.setAttribute('content', content);
+  }
+  function injectJsonLd(id, obj) {
+    let s = document.getElementById(id);
+    if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = id; document.head.appendChild(s); }
+    s.textContent = JSON.stringify(obj);
+  }
+
+  function inyectarSEO(p) {
+    const url = `${SITIO}/producto?id=${encodeURIComponent(p.id)}`;
+    const desc = p.descripcion_corta || p.descripcion ||
+      `${p.nombre} — impresión profesional en Print Express, imprenta en Cancún y Leona Vicario.`;
+    const img = fotoPrincipal(p) || `${SITIO}/logo.png`;
+    const precio = esCotizable(p) ? Number(p.precio) : precioDesde(p);
+
+    let can = document.head.querySelector('link[rel="canonical"]');
+    if (!can) { can = document.createElement('link'); can.rel = 'canonical'; document.head.appendChild(can); }
+    can.href = url;
+
+    setMeta('meta[name="description"]', 'name', 'description', desc);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', `${p.nombre} — Print Express`);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', desc);
+    setMeta('meta[property="og:type"]', 'property', 'og:type', 'product');
+    setMeta('meta[property="og:url"]', 'property', 'og:url', url);
+    setMeta('meta[property="og:image"]', 'property', 'og:image', img);
+
+    injectJsonLd('ld-product', {
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: p.nombre, description: desc, image: img,
+      ...(p.sku ? { sku: p.sku } : {}),
+      brand: { '@type': 'Brand', name: 'Print Express' },
+      category: p.categoria,
+      offers: {
+        '@type': 'Offer', price: String(precio), priceCurrency: 'MXN',
+        availability: 'https://schema.org/InStock', url,
+        seller: { '@type': 'Organization', name: 'Print Express' },
+      },
+    });
+    injectJsonLd('ld-bc', {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITIO}/` },
+        { '@type': 'ListItem', position: 2, name: 'Tienda', item: `${SITIO}/tienda` },
+        { '@type': 'ListItem', position: 3, name: p.nombre, item: url },
+      ],
+    });
+  }
+
   let producto = null;
+  let papelSel = ''; // papel elegido en la ficha (id)
+  let caraSel = '';  // cara elegida en la ficha (id)
   let cantidad = 1;
   // El catalogo completo hace falta para saber si el carrito ya cubre el
   // grupo que habilita un complemento.
@@ -46,6 +106,7 @@
     producto = catalogo.find(p => p.id === id);
     if (!producto) return fallar('Este producto ya no está disponible.');
 
+    inyectarSEO(producto);
     pintar();
     pintarRelacionados(catalogo);
     actualizarPagar(false); // por si ya venia con productos en el carrito
@@ -74,6 +135,11 @@
     $('fichaUnidad').textContent = `/ ${UNIDADES[p.unidad] || p.unidad}`;
     $('fichaVendePor').textContent = UNIDAD_LARGA[p.unidad] || p.unidad;
     $('fichaDigital').hidden = !esDigital(p);
+
+    // Selectores de papel y caras: cambian el precio; por defecto el más barato.
+    papelSel = tienePapeles(p) ? papelMasBarato(p).id : '';
+    caraSel = tieneCaras(p) ? caraDefault(p).id : '';
+    renderOpciones(p);
 
     if (p.descripcion) {
       $('fichaDesc').textContent = p.descripcion;
@@ -173,13 +239,63 @@
     $('fichaCant').textContent = cantidad;
   }
 
+  /* ---------- Selectores de papel y caras ---------- */
+  // Recalcula el precio mostrado con la combinación elegida.
+  function refrescarPrecio(p) {
+    $('fichaPrecio').textContent = money(precioFinal(p, papelSel, caraSel));
+  }
+
+  // Crea un grupo de chips; al elegir, guarda la opción y refresca el precio.
+  function grupoChips(p, cont, titulo, opciones, valorSel, onPick, etiqueta) {
+    if (!cont) return;
+    if (!opciones || !opciones.length) { cont.hidden = true; return; }
+    cont.innerHTML = `<span class="ficha__papel-lbl">${titulo}</span>`;
+    const wrap = document.createElement('div');
+    wrap.className = 'papel-chips';
+    opciones.forEach((o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'papel-chip' + (o.id === valorSel() ? ' is-sel' : '');
+      b.dataset.op = o.id;
+      b.innerHTML = `<span>${o.label}</span>${etiqueta(o) ? `<small>${etiqueta(o)}</small>` : ''}`;
+      b.addEventListener('click', () => {
+        onPick(o.id);
+        wrap.querySelectorAll('.papel-chip').forEach((c) =>
+          c.classList.toggle('is-sel', c.dataset.op === o.id));
+        refrescarPrecio(p);
+      });
+      wrap.appendChild(b);
+    });
+    cont.appendChild(wrap);
+    cont.hidden = false;
+  }
+
+  function renderOpciones(p) {
+    // Papel (ordenado del más barato al más caro), con su precio.
+    grupoChips(
+      p, $('fichaPapel'), 'Elige el papel',
+      tienePapeles(p) ? [...p.papeles].sort((a, b) => Number(a.precio) - Number(b.precio)) : [],
+      () => papelSel, (id) => { papelSel = id; },
+      (o) => money(o.precio),
+    );
+    // Caras (doble / una sola). La etiqueta muestra el precio combinado.
+    grupoChips(
+      p, $('fichaCaras'), 'Impresión',
+      tieneCaras(p) ? p.caras : [],
+      () => caraSel, (id) => { caraSel = id; },
+      (o) => money(precioFinal(p, papelSel, o.id)),
+    );
+    refrescarPrecio(p);
+  }
+
   function agregar() {
     const c = leerCarrito();
-    c[producto.id] = (c[producto.id] || 0) + cantidad;
+    const clave = claveCarrito(producto.id, papelSel, caraSel);
+    c[clave] = (c[clave] || 0) + cantidad;
     guardarCarrito(c);
 
     const btn = $('fichaAgregar');
-    btn.textContent = `✓ Agregado (${c[producto.id]})`;
+    btn.textContent = `✓ Agregado (${c[clave]})`;
     btn.disabled = true;
     setTimeout(() => {
       btn.textContent = 'Agregar al pedido';

@@ -112,7 +112,7 @@ export async function preciosReales(supabase, items) {
   const ids = [...new Set(items.map(i => String(i.id)))];
   const { data: productos, error } = await supabase
     .from('catalogo_publico')
-    .select('id,nombre,categoria,unidad,precio,solo_cotizacion,complemento_de,grupo_complemento')
+    .select('id,nombre,categoria,unidad,precio,solo_cotizacion,complemento_de,grupo_complemento,papeles,caras')
     .in('id', ids);
 
   if (error) throw new Error('No se pudo leer el catalogo: ' + error.message);
@@ -138,16 +138,41 @@ export async function preciosReales(supabase, items) {
       throw new Error('Cantidad invalida para ' + p.nombre);
     }
 
+    /* Papel: si el producto ofrece papeles, el precio lo decide el papel
+       elegido (el mas barato por defecto). El precio SIEMPRE sale de la base;
+       el navegador solo manda el id del papel, nunca su precio. */
+    const papeles = Array.isArray(p.papeles) ? p.papeles : [];
+    let precioUnitario = Number(p.precio);
+    let sufijoPapel = '';
+    if (papeles.length) {
+      const pedido = String(item.papel ?? '');
+      const elegido = papeles.find(x => x.id === pedido)
+        // sin eleccion valida: el mas barato
+        ?? [...papeles].sort((a, b) => Number(a.precio) - Number(b.precio))[0];
+      precioUnitario = Number(elegido.precio);
+      sufijoPapel = ` — ${elegido.label}`;
+    }
+
+    // Caras: una sola cara cuesta menos (multiplicador). Por defecto, doble.
+    const caras = Array.isArray(p.caras) ? p.caras : [];
+    if (caras.length) {
+      const pedido = String(item.cara ?? '');
+      const cara = caras.find(x => x.id === pedido)
+        ?? caras.find(x => Number(x.mult) === 1) ?? caras[0];
+      precioUnitario = redondea(precioUnitario * Number(cara.mult));
+      sufijoPapel += ` · ${cara.label}`;
+    }
+
     lineas.push({
       id: nuevoId(),
       productoId: p.id,
-      descripcion: p.nombre,
+      descripcion: p.nombre + sufijoPapel,
       categoria: p.categoria,
       unidad: p.unidad,
       esFisico: !esDigital(p.categoria),
       cantidad,
-      precioUnitario: Number(p.precio),
-      importe: redondea(cantidad * Number(p.precio))
+      precioUnitario,
+      importe: redondea(cantidad * precioUnitario)
     });
   }
 

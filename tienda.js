@@ -6,7 +6,9 @@
   const { money, esDigital, esCotizable, UNIDADES,
           leerCarrito, guardarCarrito, vaciarCarrito, cargarCatalogo, detallarCarrito,
           portadaCategoria, esComplemento, complementoDisponible,
-          textoComplemento, fotoPrincipal, tipoProceso, PROCESOS, $ } = window.PE;
+          textoComplemento, fotoPrincipal, tipoProceso, PROCESOS,
+          tienePapeles, papelMasBarato, precioDesde, claveCarrito,
+          tieneCaras, caraDefault, $ } = window.PE;
 
   let catalogo = [];
   let categoriaActiva = 'todas';
@@ -112,6 +114,9 @@
           ${cotizable
             ? `<span class="prod__precio prod__precio--desde">Desde ${money(p.precio)}</span>
                <span class="prod__unidad">${porMedida ? '/ m² · según medidas' : '· se cotiza a tu medida'}</span>`
+            : tienePapeles(p)
+            ? `<span class="prod__precio prod__precio--desde">Desde ${money(precioDesde(p))}</span>
+               <span class="prod__unidad">/ ${esc(UNIDADES[p.unidad] || p.unidad)} · elige papel</span>`
             : `<span class="prod__precio">${money(p.precio)}</span>
                <span class="prod__unidad">/ ${esc(UNIDADES[p.unidad] || p.unidad)}</span>`}
         </div>
@@ -144,7 +149,10 @@
     } else {
       btn.className = 'btn prod__btn';
       btn.textContent = 'Agregar';
-      btn.addEventListener('click', () => agregar(p.id, btn));
+      // Opciones por defecto (papel mas barato, cara doble); se ajustan en la ficha.
+      const papel = tienePapeles(p) ? papelMasBarato(p).id : '';
+      const cara = tieneCaras(p) ? caraDefault(p).id : '';
+      btn.addEventListener('click', () => agregar(p.id, papel, cara, btn));
     }
     pie.appendChild(btn);
     return art;
@@ -172,9 +180,10 @@
   }
 
   /* ---------- Carrito (compacto) ---------- */
-  function agregar(id, btn) {
+  function agregar(id, papel, cara, btn) {
     const c = leerCarrito();
-    c[id] = (c[id] || 0) + 1;
+    const clave = claveCarrito(id, papel, cara);
+    c[clave] = (c[clave] || 0) + 1;
     guardarCarrito(c);
     pintarCarrito();
 
@@ -226,7 +235,7 @@
       li.innerHTML = `
         <div class="carrito__info">
           <strong>${l.nombre}</strong>
-          <small>${money(l.precio)} c/u</small>
+          <small>${money(l.precio)} c/u${l.papelLabel ? ' · ' + l.papelLabel : ''}${l.caraLabel ? ' · ' + l.caraLabel : ''}</small>
         </div>
         <div class="carrito__ctrl">
           <button class="carrito__mas-menos" data-a="menos" aria-label="Quitar uno">−</button>
@@ -238,8 +247,8 @@
       li.querySelectorAll('.carrito__mas-menos').forEach(b =>
         b.addEventListener('click', () => {
           const car = leerCarrito();
-          if (b.dataset.a === 'mas') car[l.id] += 1;
-          else if (--car[l.id] < 1) delete car[l.id];
+          if (b.dataset.a === 'mas') car[l.clave] += 1;
+          else if (--car[l.clave] < 1) delete car[l.clave];
           guardarCarrito(car);
           pintarCarrito();
           // Quitar la invitacion deshabilita su complemento: hay que repintar.

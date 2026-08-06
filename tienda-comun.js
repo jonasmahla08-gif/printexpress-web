@@ -80,17 +80,69 @@ window.PE = (() => {
     return r.json();
   }
 
+  /* ---------- Opciones: papel y caras ----------
+     Un producto puede ofrecer papeles [{id,label,precio}] y/o caras
+     [{id,label,mult}]. El papel fija el precio base; la cara lo multiplica
+     (doble = ×1, una sola = ×0.55). La clave del carrito lleva ambos, para
+     que combinaciones distintas sean lineas distintas:
+     "<id>", "<id>::<papel>", "<id>::<papel>::<cara>" o "<id>::::<cara>". */
+  const tienePapeles = p => Array.isArray(p?.papeles) && p.papeles.length > 0;
+  const papelMasBarato = p =>
+    tienePapeles(p) ? [...p.papeles].sort((a, b) => Number(a.precio) - Number(b.precio))[0] : null;
+  const papelDe = (p, papelId) =>
+    tienePapeles(p) ? (p.papeles.find(x => x.id === papelId) || papelMasBarato(p)) : null;
+
+  const tieneCaras = p => Array.isArray(p?.caras) && p.caras.length > 0;
+  // Cara por defecto: la de multiplicador 1 (doble), o la primera.
+  const caraDefault = p =>
+    tieneCaras(p) ? (p.caras.find(c => Number(c.mult) === 1) || p.caras[0]) : null;
+  const caraDe = (p, caraId) =>
+    tieneCaras(p) ? (p.caras.find(c => c.id === caraId) || caraDefault(p)) : null;
+
+  // Precio base segun papel, y precio final aplicando la cara.
+  const precioBase = (p, papelId) => tienePapeles(p) ? Number(papelDe(p, papelId).precio) : Number(p.precio);
+  const precioFinal = (p, papelId, caraId) => {
+    let precio = precioBase(p, papelId);
+    if (tieneCaras(p)) precio = Math.round(precio * Number(caraDe(p, caraId).mult));
+    return precio;
+  };
+  // "Desde": papel mas barato con la cara por defecto (doble).
+  const precioDesde = p => precioFinal(p, papelMasBarato(p)?.id, caraDefault(p)?.id);
+
+  const claveCarrito = (id, papelId, caraId) =>
+    [id, papelId || '', caraId || ''].join('::').replace(/(::)+$/, '');
+  const parseClave = clave => {
+    const parts = String(clave).split('::');
+    return { id: parts[0], papel: parts[1] || '', cara: parts[2] || '' };
+  };
+
   // Cruza el carrito guardado con el catalogo real.
   function detallarCarrito(catalogo) {
     const c = leerCarrito();
     const lineas = [];
     let total = 0;
-    for (const id of Object.keys(c)) {
+    for (const clave of Object.keys(c)) {
+      const { id, papel, cara } = parseClave(clave);
       const p = catalogo.find(x => x.id === id);
       if (!p) continue;                 // producto dado de baja: se ignora
-      const importe = Number(p.precio) * c[id];
+
+      let precio = Number(p.precio);
+      let papelLabel = '', papelId = '', caraLabel = '', caraId = '';
+      if (tienePapeles(p)) {
+        const e = papelDe(p, papel);
+        precio = Number(e.precio); papelLabel = e.label; papelId = e.id;
+      }
+      if (tieneCaras(p)) {
+        const cc = caraDe(p, cara);
+        precio = Math.round(precio * Number(cc.mult)); caraLabel = cc.label; caraId = cc.id;
+      }
+
+      const importe = precio * c[clave];
       total += importe;
-      lineas.push({ ...p, cantidad: c[id], importe });
+      lineas.push({
+        ...p, clave, papel: papelId, cara: caraId, papelLabel, caraLabel,
+        precio, cantidad: c[clave], importe,
+      });
     }
     return {
       lineas,
@@ -213,6 +265,8 @@ window.PE = (() => {
     esDigital, esCotizable, money, costoEnvio,
     esComplemento, gruposEnCarrito, complementoDisponible, textoComplemento,
     urlImagen, fotoPrincipal, tipoProceso, procesoDe, PROCESOS,
+    tienePapeles, papelMasBarato, papelDe, precioDesde, claveCarrito, parseClave,
+    tieneCaras, caraDe, caraDefault, precioFinal,
     leerCarrito, guardarCarrito, vaciarCarrito, piezasEn,
     cargarCatalogo, detallarCarrito, portadaCategoria, $
   };

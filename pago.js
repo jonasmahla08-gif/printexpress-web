@@ -55,16 +55,16 @@
       li.innerHTML = `
         <div class="pago-linea__info">
           <strong>${l.nombre}</strong>
-          <small>${money(l.precio)} × ${l.cantidad}${esDigital(l) ? ' · Digital' : ''}</small>
+          <small>${money(l.precio)} × ${l.cantidad}${l.papelLabel ? ' · ' + l.papelLabel : ''}${l.caraLabel ? ' · ' + l.caraLabel : ''}${esDigital(l) ? ' · Digital' : ''}</small>
         </div>
         <div class="pago-linea__der">
           <span class="pago-linea__importe">${money(l.importe)}</span>
-          <button class="pago-linea__quitar" data-id="${l.id}" aria-label="Quitar ${l.nombre}">Quitar</button>
+          <button class="pago-linea__quitar" aria-label="Quitar ${l.nombre}">Quitar</button>
         </div>`;
 
       li.querySelector('.pago-linea__quitar').addEventListener('click', () => {
         const c = leerCarrito();
-        delete c[l.id];
+        delete c[l.clave];
         guardarCarrito(c);
         pedido = detallarCarrito(catalogo);
         if (!pedido.piezas) return mostrarVacio();
@@ -169,7 +169,8 @@
       if (direccion.length < 8) return falla('Escribe la dirección de entrega.');
     }
 
-    const items = pedido.lineas.map(l => ({ id: l.id, cantidad: l.cantidad }));
+    // Papel y cara viajan como id; el servidor decide el precio (nunca el navegador).
+    const items = pedido.lineas.map(l => ({ id: l.id, papel: l.papel, cara: l.cara, cantidad: l.cantidad }));
 
     btn.disabled = true;
     btn.textContent = 'Conectando con Stripe…';

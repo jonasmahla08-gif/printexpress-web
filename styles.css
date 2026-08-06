@@ -958,3 +958,15 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
 /* ========== LOGOS DE TARJETAS (pago) ========== */
 .pago-tarjetas{display:flex;align-items:center;gap:7px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
 .pago-tarjetas svg{height:26px;width:auto;display:block}
+
+/* ========== SELECTOR DE PAPEL (ficha) ========== */
+.ficha__papel{margin:var(--s-sm) 0}
+.ficha__papel-lbl{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);margin-bottom:8px}
+.papel-chips{display:flex;flex-wrap:wrap;gap:8px}
+.papel-chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px;border:2px solid var(--gray-300);border-radius:var(--radius-sm);background:var(--white);cursor:pointer;transition:var(--ease);min-width:96px}
+.papel-chip span{font-size:.85rem;font-weight:700;color:var(--black)}
+.papel-chip small{font-size:.75rem;color:var(--gray-500)}
+.papel-chip:hover{border-color:var(--black)}
+.papel-chip.is-sel{border-color:var(--black);background:var(--black)}
+.papel-chip.is-sel span{color:var(--yellow)}
+.papel-chip.is-sel small{color:var(--gray-300)}
