@@ -1,10 +1,19 @@
 // Correos transaccionales de la tienda.
 //
-// Se mandan por SMTP de Gmail con la cuenta de atencion a clientes. Las
-// credenciales viven SOLO en las variables de entorno de Vercel:
-//   SMTP_USER        atencionalclienteprintexpress@gmail.com
-//   SMTP_PASS        contrasena de aplicacion de Google (NO la del correo)
+// Se mandan por SMTP. Las credenciales viven SOLO en las variables de entorno
+// de Vercel; el codigo no depende del proveedor:
+//   SMTP_HOST        servidor SMTP (por defecto smtp.gmail.com)
+//   SMTP_PORT        puerto (por defecto 465, SSL)
+//   SMTP_USER        usuario SMTP
+//   SMTP_PASS        contrasena/clave de aplicacion o API key
+//   SMTP_FROM        remitente visible, ej. pedidos@printexpressweb.com
+//                    (si no se define, se usa SMTP_USER)
+//   SMTP_REPLY_TO    a donde van las respuestas del cliente (si no, SMTP_FROM)
 //   CORREO_NEGOCIO   a donde llegan los avisos de pedido nuevo
+//
+// Para enviar DESDE el dominio hace falta un proveedor que lo permita
+// (Resend, Zoho, Workspace…): Gmail no manda como @printexpressweb.com.
+// Cambiar de proveedor = cambiar estas variables, sin tocar el codigo.
 //
 // Si faltan las credenciales, `enviar()` no truena: registra y sigue. Un
 // correo que falla nunca debe tumbar un cobro ya confirmado.
@@ -23,15 +32,22 @@ function transporte() {
   const pass = process.env.SMTP_PASS;
   if (!user || !pass) return null;
   if (!_transporte) {
+    const port = Number(process.env.SMTP_PORT) || 465;
     _transporte = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port,
+      secure: port === 465, // 465 = SSL; 587 = STARTTLS
       auth: { user, pass },
     });
   }
   return _transporte;
 }
+
+// Remitente visible. Preferimos el dominio (SMTP_FROM); si no, el usuario SMTP.
+const remitente = () => {
+  const dir = process.env.SMTP_FROM || process.env.SMTP_USER || '';
+  return `"Print Express" <${dir}>`;
+};
 
 /**
  * Manda un correo. Devuelve true si salio, false si no se pudo.
@@ -49,11 +65,12 @@ export async function enviar({ para, asunto, html, responderA }) {
       return false;
     }
     await t.sendMail({
-      from: `"Print Express" <${process.env.SMTP_USER}>`,
+      from: remitente(),
       to: para,
       subject: asunto,
       html,
-      replyTo: responderA || process.env.SMTP_USER,
+      // A donde responde el cliente: lo explicito, o el buzon de atencion.
+      replyTo: responderA || process.env.SMTP_REPLY_TO || process.env.SMTP_FROM || process.env.SMTP_USER,
     });
     console.log('[correo] enviado:', asunto, '->', para);
     return true;
