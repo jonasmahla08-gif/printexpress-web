@@ -7,7 +7,7 @@
           leerCarrito, guardarCarrito, cargarCatalogo, detallarCarrito,
           portadaCategoria, esComplemento, complementoDisponible,
           textoComplemento, fotoPrincipal, urlImagen, procesoDe,
-          tienePapeles, papelMasBarato, papelDe, claveCarrito,
+          tienePapeles, papelMasBarato, papelDe, claveCarrito, precioDesde,
           tieneCaras, caraDefault, precioFinal, $ } = window.PE;
 
   const UNIDAD_LARGA = {
