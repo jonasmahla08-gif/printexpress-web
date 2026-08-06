@@ -167,6 +167,9 @@
       $('fichaNota').hidden = false;
     }
 
+    // Sugerencia de complementos (ej. laminado para tarjetas).
+    renderSugerencias(p);
+
     // Proceso de compra: qué sigue después de pagar (da confianza).
     const proc = procesoDe(p);
     if (proc) {
@@ -232,6 +235,42 @@
 
     $('fichaCargando').hidden = true;
     $('fichaGrid').hidden = false;
+  }
+
+  /* ---------- Sugerencia de complementos ----------
+     Si este producto es "padre" de un grupo (ej. tarjetas), se recomiendan
+     sus complementos (ej. laminados) con enlace a su ficha. El complemento se
+     agrega desde su propia ficha una vez que la tarjeta está en el carrito. */
+  function renderSugerencias(p) {
+    const cont = $('fichaSugerencias');
+    if (!cont) return;
+    const grupo = p.grupo_complemento;
+    const comps = grupo
+      ? catalogoGlobal.filter(x => x.complemento_de === grupo && x.id !== p.id)
+      : [];
+    if (!comps.length) { cont.hidden = true; return; }
+
+    const nombreCorto = n => String(n).split(/\s*[(—]/)[0].trim();
+    cont.innerHTML = `<p class="sug__titulo">✨ Dale un plus a tu pedido</p>`;
+    const ul = document.createElement('ul');
+    ul.className = 'sug__lista';
+    comps.forEach(c => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.className = 'sug__item';
+      a.href = `producto.html?id=${encodeURIComponent(c.id)}`;
+      a.innerHTML =
+        `<span class="sug__nombre">${escAttr(nombreCorto(c.nombre))}</span>` +
+        `<span class="sug__precio">+${money(c.precio)}</span>`;
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    cont.appendChild(ul);
+    const nota = document.createElement('p');
+    nota.className = 'sug__nota';
+    nota.textContent = 'Agrega primero este producto y luego el complemento desde su ficha.';
+    cont.appendChild(nota);
+    cont.hidden = false;
   }
 
   function setCantidad(n) {

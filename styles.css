@@ -970,3 +970,13 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
 .papel-chip.is-sel{border-color:var(--black);background:var(--black)}
 .papel-chip.is-sel span{color:var(--yellow)}
 .papel-chip.is-sel small{color:var(--gray-300)}
+
+/* ========== SUGERENCIA DE COMPLEMENTOS (ficha) ========== */
+.ficha__sugerencias{margin:var(--s-sm) 0;padding:14px 16px;background:var(--gray-50);border:1px dashed var(--gray-300);border-radius:var(--radius-sm)}
+.sug__titulo{font-weight:700;font-size:.85rem;color:var(--black);margin-bottom:8px}
+.sug__lista{display:flex;flex-direction:column;gap:6px}
+.sug__item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:var(--white);border:1px solid var(--gray-300);border-radius:var(--radius-sm);transition:var(--ease)}
+.sug__item:hover{border-color:var(--black);transform:translateX(2px)}
+.sug__nombre{font-size:.85rem;font-weight:600;color:var(--black)}
+.sug__precio{font-size:.85rem;font-weight:800;color:var(--black);white-space:nowrap}
+.sug__nota{font-size:.72rem;color:var(--gray-500);margin-top:8px}
