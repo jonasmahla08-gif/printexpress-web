@@ -333,16 +333,18 @@
     err.hidden = true; ok.hidden = true;
 
     const productoId = $('cotProducto').value;
+    const cantidad = Number($('cotCantidad').value) || 1;
     const payload = {
       nombre: $('cotNombre').value.trim(),
       email: $('cotEmail').value.trim(),
       telefono: $('cotTel').value.trim(),
       notas: $('cotMensaje').value.trim(),
       asunto: $('cotAsunto').value.trim(),
+      descripcion: $('cotDescripcion').value.trim(),
+      tipoPapel: $('cotPapel').value,
+      cantidad,
       medidas: $('cotMedidas').value.trim(),
-      items: productoId
-        ? [{ id: productoId, cantidad: Number($('cotCantidad').value) || 1 }]
-        : []
+      items: productoId ? [{ id: productoId, cantidad }] : []
     };
 
     if (payload.telefono.replace(/\D/g, '').length < 10) {

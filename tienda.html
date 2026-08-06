@@ -143,15 +143,34 @@
           <input type="text" id="cotAsunto" class="form__input" placeholder=" " required>
           <label for="cotAsunto" class="form__label">¿Qué necesitas? *</label>
         </div>
+        <div class="form__field">
+          <textarea id="cotDescripcion" class="form__input form__input--area" placeholder=" "></textarea>
+          <label for="cotDescripcion" class="form__label">Describe tu solicitud (qué llevará, colores, uso…)</label>
+        </div>
         <div class="dist__row-2">
           <div class="form__field">
-            <input type="text" id="cotMedidas" class="form__input" placeholder=" ">
-            <label for="cotMedidas" class="form__label">Medidas (ej. 2×1 m)</label>
+            <label for="cotPapel" class="form__label form__label--select">Tipo de papel / material</label>
+            <select id="cotPapel" class="form__select">
+              <option value="">No estoy seguro</option>
+              <option>Couche 150g</option>
+              <option>Couche 300g</option>
+              <option>Bond 90g</option>
+              <option>Opalina</option>
+              <option>Cartulina sulfatada</option>
+              <option>Adhesivo / Vinil</option>
+              <option>Lona banner</option>
+              <option>Sublimacion</option>
+              <option value="Otro">Otro</option>
+            </select>
           </div>
           <div class="form__field">
             <input type="number" id="cotCantidad" class="form__input" placeholder=" " min="1" value="1">
-            <label for="cotCantidad" class="form__label">Cantidad</label>
+            <label for="cotCantidad" class="form__label">Cantidad total *</label>
           </div>
+        </div>
+        <div class="form__field">
+          <input type="text" id="cotMedidas" class="form__input" placeholder=" ">
+          <label for="cotMedidas" class="form__label">Medidas (ej. 2×1 m) — si aplica</label>
         </div>
         <div class="form__field">
           <input type="text" id="cotNombre" class="form__input" placeholder=" " required>

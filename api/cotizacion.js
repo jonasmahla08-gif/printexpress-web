@@ -14,6 +14,12 @@ export default async function handler(req, res) {
     const contacto = limpiaContacto(body);
     const supabase = db();
 
+    // El papel debe coincidir con la lista de la suite o el selector sale vacio.
+    const PAPELES_OK = ['Couche 150g','Couche 300g','Bond 90g','Opalina',
+      'Cartulina sulfatada','Adhesivo / Vinil','Lona banner','Sublimacion','Otro'];
+    const tipoPapel = PAPELES_OK.includes(String(body.tipoPapel)) ? body.tipoPapel : 'Otro';
+    const descripcion = String(body.descripcion ?? '').trim().slice(0, 1500);
+
     // Las lineas son opcionales: el cliente puede pedir cotizacion desde un
     // producto concreto (con id) o escribir libremente lo que necesita.
     const pedidas = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
@@ -80,7 +86,9 @@ export default async function handler(req, res) {
       notas: [
         'SOLICITUD DESDE EL SITIO WEB',
         `Contacto: ${contacto.email || 's/correo'} · ${contacto.telefono || 's/telefono'}`,
-        contacto.notas ? `Mensaje: ${contacto.notas}` : null
+        descripcion ? `Descripcion: ${descripcion}` : null,
+        tipoPapel !== 'Otro' ? `Papel/material: ${tipoPapel}` : null,
+        contacto.notas ? `Detalles: ${contacto.notas}` : null
       ].filter(Boolean).join('\n'),
       // Presentacion del proyecto: los valores deben salir de las listas que
       // usa la suite (TIPOS_PAPEL, ACABADOS, MEDIDAS_COMUNES en
@@ -89,11 +97,11 @@ export default async function handler(req, res) {
       presentacion: {
         titulo: String(body.asunto || 'Solicitud web').slice(0, 120),
         contenido: contacto.notas || '',
-        descripcion: '',
+        descripcion,
         // El cliente escribe la medida en texto libre; si la deja vacia se
         // marca como "Personalizado", que si existe en la lista.
         medidas: String(body.medidas ?? '').trim().slice(0, 120) || 'Personalizado',
-        tipoPapel: 'Otro',
+        tipoPapel,
         acabado: 'Sin acabado',
         tiempoEntrega: '',
         vigenciaDias: 10
