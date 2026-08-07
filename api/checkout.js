@@ -4,7 +4,7 @@
 
 import Stripe from 'stripe';
 import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio,
-         promoEstado, descuentoPromo, cors } from './_lib.js';
+         promoEstado, descuentoPromo, promoArranco, cors } from './_lib.js';
 
 // Serializa las lineas y las parte en trozos <=480 chars (limite Stripe: 500
 // por valor). Descripcion recortada para no inflar. El webhook las reune.
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
        el navegador no puede forzarla. */
     const tel = String(contacto.telefono).replace(/\D/g, '');
     const promo = await promoEstado(db());
-    const aplicaPromo = promo.restantes > 0 && !promo.telefonos.has(tel);
+    const aplicaPromo = promoArranco() && promo.restantes > 0 && !promo.telefonos.has(tel);
     const descuento = aplicaPromo ? descuentoPromo(totales.subtotal) : 0;
     const totalConEnvio = Math.max(0, totales.total - descuento) + envio;
 

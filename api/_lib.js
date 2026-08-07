@@ -95,7 +95,18 @@ export const etiquetaPaso = id =>
    Cupo, porcentaje y tope. El conteo y el descuento se hacen en el
    servidor (nunca en el navegador): asi nadie puede forzar el 60%.
    ============================================================ */
-export const PROMO = { cupo: 3, pct: 0.6, tope: 500 };
+export const PROMO = {
+  cupo: 3,
+  pct: 0.6,
+  tope: 500,
+  // La promo arranca sola en esta fecha (lunes 10 ago 2026, 3:50 PM Cancún).
+  // Antes de esta hora no se aplica el descuento ni se muestra el banner.
+  // Para lanzarla ya, pon una fecha pasada; para pausarla, una futura.
+  inicio: '2026-08-10T20:50:00.000Z',
+};
+
+// ¿La promo ya arranco (por fecha)?
+export const promoArranco = () => Date.now() >= Date.parse(PROMO.inicio);
 
 // Telefonos que YA usaron la promo (pedidos pagados) y lugares restantes.
 export async function promoEstado(supabase) {
