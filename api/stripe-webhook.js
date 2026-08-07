@@ -45,7 +45,14 @@ export default async function handler(req, res) {
     } catch (e) { ultimoError = e.message; }
   }
   if (!evento) {
-    console.error('[webhook] firma invalida con', secretos.length, 'secreto(s):', ultimoError);
+    // Diagnostico: prefijo y longitud del secreto configurado (para comparar
+    // con el que muestra Stripe, sin exponerlo entero) y si llego la firma.
+    const pistas = secretos.map(s => `${s.slice(0, 11)}…(${s.length})`).join(' | ');
+    console.error('[webhook] firma invalida.',
+      'secreto(s) en Vercel:', pistas,
+      '| header stripe-signature presente:', Boolean(firma),
+      '| bytes cuerpo:', crudo?.length,
+      '|', ultimoError);
     return res.status(400).send(`Firma invalida: ${ultimoError}`);
   }
 
