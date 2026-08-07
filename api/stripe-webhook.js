@@ -24,15 +24,29 @@ export default async function handler(req, res) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   let evento;
 
-  try {
-    evento = stripe.webhooks.constructEvent(
-      await cuerpoCrudo(req),
-      req.headers['stripe-signature'],
-      process.env.STRIPE_WEBHOOK_SECRET
-    );
-  } catch (e) {
-    console.error('[webhook] firma invalida', e.message);
-    return res.status(400).send(`Firma invalida: ${e.message}`);
+  // STRIPE_WEBHOOK_SECRET admite VARIOS secretos separados por coma: asi, si
+  // hay endpoint viejo y nuevo (o test y live) durante una transicion, se
+  // acepta el que corresponda sin romper. Se prueba cada uno.
+  const secretos = (process.env.STRIPE_WEBHOOK_SECRET || '')
+    .split(',').map(s => s.trim()).filter(Boolean);
+  const firma = req.headers['stripe-signature'];
+  const crudo = await cuerpoCrudo(req);
+
+  if (!secretos.length) {
+    console.error('[webhook] falta STRIPE_WEBHOOK_SECRET');
+    return res.status(500).send('Falta STRIPE_WEBHOOK_SECRET');
+  }
+
+  let ultimoError = '';
+  for (const secreto of secretos) {
+    try {
+      evento = stripe.webhooks.constructEvent(crudo, firma, secreto);
+      break;
+    } catch (e) { ultimoError = e.message; }
+  }
+  if (!evento) {
+    console.error('[webhook] firma invalida con', secretos.length, 'secreto(s):', ultimoError);
+    return res.status(400).send(`Firma invalida: ${ultimoError}`);
   }
 
   if (evento.type !== 'checkout.session.completed') {

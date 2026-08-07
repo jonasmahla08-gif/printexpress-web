@@ -44,7 +44,9 @@ window.PE = (() => {
   function gruposEnCarrito(catalogo) {
     const c = leerCarrito();
     const grupos = new Set();
-    for (const id of Object.keys(c)) {
+    for (const clave of Object.keys(c)) {
+      // La clave puede ser compuesta ("id::papel::cara"): hay que sacar el id.
+      const { id } = parseClave(clave);
       const p = catalogo.find(x => x.id === id);
       if (p && p.grupo_complemento) grupos.add(p.grupo_complemento);
     }
