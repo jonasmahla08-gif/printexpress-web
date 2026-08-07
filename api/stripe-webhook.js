@@ -91,11 +91,13 @@ export default async function handler(req, res) {
       }));
     } catch { /* si falla, el pedido se crea igual con el total de Stripe */ }
 
-    // El total real es el que Stripe efectivamente cobro (incluye envio).
+    // El total real es el que Stripe efectivamente cobro (ya con descuento y envio).
     const total = (sesion.amount_total ?? 0) / 100;
-    // El envio viene en metadata; el subtotal de producto es total - envio.
     const envio = Number(meta.envio) || 0;
-    const subtotal = Math.max(0, total - envio);
+    const descuento = Number(meta.descuento) || 0;
+    const esPromo = meta.promo === 'primeras3' && descuento > 0;
+    // Subtotal de producto SIN descuento (viene en metadata desde el checkout).
+    const subtotal = Number(meta.subtotal) || Math.max(0, total - envio + descuento);
 
     const { data: folio, error: errFolio } =
       await supabase.rpc('siguiente_folio', { p_prefijo: 'PED' });
@@ -120,12 +122,15 @@ export default async function handler(req, res) {
           ? 'ENTREGA: digital (por correo, sin envio fisico)'
           : `ENTREGA A DOMICILIO — ${meta.localidad || 's/localidad'}\n${meta.direccion || 's/direccion'}`,
         envio > 0 ? `Envio cobrado: $${envio}` : null,
+        esPromo ? `PROMO 3 PRIMERAS -60%: -$${descuento}` : null,
         meta.notas ? `Nota del cliente: ${meta.notas}` : null
       ].filter(Boolean).join('\n'),
       creadoEn: new Date().toISOString(),
       // Detalle extra: la suite lo ignora, pero queda el respaldo del cobro.
       origen: 'tienda-web',
       pagado: true,
+      // Marca de la promo (para contar el cupo de 3 en la base).
+      promoPrimeras3: esPromo,
       stripeSessionId: sesion.id,
       stripePaymentIntent: sesion.payment_intent ?? null,
       contacto: { nombre, email, telefono: meta.telefono || '' },
@@ -136,7 +141,8 @@ export default async function handler(req, res) {
       },
       lineas,
       totales: {
-        subtotal, descuento: 0, baseGravable: subtotal, impuesto: 0, envio, total
+        subtotal, descuento, baseGravable: Math.max(0, subtotal - descuento),
+        impuesto: 0, envio, total
       },
       fecha: hoy()
     };

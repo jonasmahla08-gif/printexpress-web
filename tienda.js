@@ -464,6 +464,29 @@
     }
   }
 
+  /* ---------- Promo "3 primeras compras -60%" ----------
+     El estado (cuántos lugares quedan) lo dice el servidor; aquí solo se
+     muestra. El descuento real lo aplica /api/checkout. */
+  async function mostrarPromo() {
+    try {
+      const r = await fetch('/api/promo-estado');
+      const p = await r.json();
+      if (!p.activa || !p.restantes) return;
+      const cont = document.querySelector('#tienda .container');
+      const ref = $('tiendaFiltros');
+      if (!cont || !ref) return;
+      const b = document.createElement('div');
+      b.className = 'promo-banner';
+      const pct = Math.round((p.pct || 0.6) * 100);
+      b.innerHTML =
+        `<strong>🎉 ¡Lanzamiento! ${pct}% de descuento</strong>` +
+        `<span>Solo para las <b>3 primeras compras en línea</b> — ` +
+        `quedan <b>${p.restantes} lugar${p.restantes === 1 ? '' : 'es'}</b>. ` +
+        `Se aplica solo al pagar (hasta $${p.tope}).</span>`;
+      cont.insertBefore(b, ref);
+    } catch { /* si falla, simplemente no se muestra el banner */ }
+  }
+
   /* ---------- Aviso al volver de Stripe ---------- */
   function avisoPago() {
     const estado = new URLSearchParams(location.search).get('pago');
@@ -589,6 +612,7 @@
     $('cartOverlay').addEventListener('click', cerrarDrawer);
 
     avisoPago();
+    mostrarPromo();
     iniciar().then(() => {
       // Panel post-compra: se muestra ya con el catálogo cargado.
       if (compraSnapshot) { mostrarPanelCompra(compraSnapshot); return; }

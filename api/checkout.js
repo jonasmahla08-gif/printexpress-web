@@ -3,7 +3,8 @@
 // nunca del navegador. Devuelve la URL a la que hay que redirigir al cliente.
 
 import Stripe from 'stripe';
-import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio, cors } from './_lib.js';
+import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio,
+         promoEstado, descuentoPromo, cors } from './_lib.js';
 
 // Serializa las lineas y las parte en trozos <=480 chars (limite Stripe: 500
 // por valor). Descripcion recortada para no inflar. El webhook las reune.
@@ -46,7 +47,15 @@ export default async function handler(req, res) {
     // Envio por zona (0 para pedidos digitales). El monto real lo decide el
     // servidor, nunca el navegador.
     const envio = costoEnvio(requiereEntrega, entrega.localidad);
-    const totalConEnvio = totales.total + envio;
+
+    /* Promo "3 primeras compras -60%": solo productos, con tope, 1 por
+       telefono. Se decide en el servidor con los pedidos PAGADOS de la base;
+       el navegador no puede forzarla. */
+    const tel = String(contacto.telefono).replace(/\D/g, '');
+    const promo = await promoEstado(db());
+    const aplicaPromo = promo.restantes > 0 && !promo.telefonos.has(tel);
+    const descuento = aplicaPromo ? descuentoPromo(totales.subtotal) : 0;
+    const totalConEnvio = Math.max(0, totales.total - descuento) + envio;
 
     const origen = req.headers.origin || 'https://printexpressweb.com';
 
@@ -74,11 +83,24 @@ export default async function handler(req, res) {
       });
     }
 
+    // Cupon del descuento (monto fijo = 60% topado). Stripe lo resta del total.
+    const discounts = [];
+    if (descuento > 0) {
+      const coupon = await stripe.coupons.create({
+        amount_off: Math.round(descuento * 100),
+        currency: 'mxn',
+        duration: 'once',
+        name: 'Promo 3 primeras -60%'
+      });
+      discounts.push({ coupon: coupon.id });
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
       customer_email: contacto.email || undefined,
       line_items,
+      discounts,
       success_url: `${origen}/tienda?pago=ok&sesion={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origen}/pago?pago=cancelado`,
       // El webhook usa esto para crear el pedido ya con el pago confirmado.
@@ -89,6 +111,8 @@ export default async function handler(req, res) {
         notas: String(contacto.notas || '').slice(0, 480),
         subtotal: String(totales.subtotal),
         envio: String(envio),
+        descuento: String(descuento),
+        promo: descuento > 0 ? 'primeras3' : '',
         total: String(totalConEnvio),
         entrega: requiereEntrega ? 'local' : 'digital',
         localidad: entrega.localidad,

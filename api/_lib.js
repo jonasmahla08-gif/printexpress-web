@@ -90,6 +90,32 @@ export const PASOS = [
 export const etiquetaPaso = id =>
   PASOS.find(p => p.id === id)?.label ?? id;
 
+/* ============================================================
+   PROMO "3 PRIMERAS COMPRAS -60%"
+   Cupo, porcentaje y tope. El conteo y el descuento se hacen en el
+   servidor (nunca en el navegador): asi nadie puede forzar el 60%.
+   ============================================================ */
+export const PROMO = { cupo: 3, pct: 0.6, tope: 500 };
+
+// Telefonos que YA usaron la promo (pedidos pagados) y lugares restantes.
+export async function promoEstado(supabase) {
+  const { data, error } = await supabase
+    .from('pedidos')
+    .select('data')
+    .eq('data->>promoPrimeras3', 'true')
+    .eq('data->>pagado', 'true');
+  if (error) return { telefonos: new Set(), restantes: PROMO.cupo };
+  const telefonos = new Set(
+    (data || [])
+      .map(r => String(r.data?.contacto?.telefono || '').replace(/\D/g, ''))
+      .filter(Boolean),
+  );
+  return { telefonos, restantes: Math.max(0, PROMO.cupo - telefonos.size) };
+}
+
+// Descuento de la promo para un subtotal de PRODUCTOS (con tope). No incluye envio.
+export const descuentoPromo = subtotal => Math.min(Math.round(Number(subtotal) * PROMO.pct), PROMO.tope);
+
 export const hoy = () => new Date().toISOString().slice(0, 10);
 
 export function sumaFecha(dias) {
