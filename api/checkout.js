@@ -5,6 +5,24 @@
 import Stripe from 'stripe';
 import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio, cors } from './_lib.js';
 
+// Serializa las lineas y las parte en trozos <=480 chars (limite Stripe: 500
+// por valor). Descripcion recortada para no inflar. El webhook las reune.
+function lineasMetadata(lineas) {
+  const json = JSON.stringify(
+    lineas.map(l => ({
+      i: l.productoId,
+      d: String(l.descripcion || '').slice(0, 70),
+      c: l.cantidad,
+      p: l.precioUnitario
+    }))
+  );
+  const out = {};
+  for (let i = 0, k = 0; i < json.length; i += 480, k++) {
+    out['lineas' + k] = json.slice(i, i + 480);
+  }
+  return out;
+}
+
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Metodo no permitido' });
@@ -67,18 +85,17 @@ export default async function handler(req, res) {
       metadata: {
         nombre: contacto.nombre,
         telefono: contacto.telefono,
-        notas: contacto.notas,
+        // Stripe limita cada valor de metadata a 500 caracteres.
+        notas: String(contacto.notas || '').slice(0, 480),
         subtotal: String(totales.subtotal),
         envio: String(envio),
         total: String(totalConEnvio),
         entrega: requiereEntrega ? 'local' : 'digital',
         localidad: entrega.localidad,
         direccion: entrega.direccion,
-        lineas: JSON.stringify(
-          lineas.map(l => ({
-            i: l.productoId, d: l.descripcion, c: l.cantidad, p: l.precioUnitario
-          }))
-        ).slice(0, 4900) // limite de Stripe por valor de metadata
+        // Las lineas pueden pasar los 500 caracteres con un carrito grande, asi
+        // que se parten en trozos (lineas0, lineas1, …) que el webhook reune.
+        ...lineasMetadata(lineas)
       }
     });
 

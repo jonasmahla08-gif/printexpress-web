@@ -78,7 +78,12 @@ export default async function handler(req, res) {
     const meta = sesion.metadata ?? {};
     let lineas = [];
     try {
-      lineas = JSON.parse(meta.lineas || '[]').map(l => ({
+      // Las lineas llegan partidas en trozos (lineas0, lineas1, …): se reunen.
+      // Compatibilidad: si viniera el campo viejo `lineas`, tambien se usa.
+      let json = '';
+      for (let k = 0; meta['lineas' + k] != null; k++) json += meta['lineas' + k];
+      if (!json) json = meta.lineas || '[]';
+      lineas = JSON.parse(json).map(l => ({
         id: nuevoId(),
         descripcion: l.d,
         cantidad: l.c,
