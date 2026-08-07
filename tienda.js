@@ -312,11 +312,80 @@
     }, 2200);
   }
 
-  /* ---------- Cotizacion ---------- */
+  /* ---------- Cotizacion (preguntas segun el tipo de producto) ----------
+     Cotizar una lona no es lo mismo que cotizar un sitio web: cada tipo pide
+     lo que de verdad importa. Los campos se arman al abrir el modal. */
+  const CAMPOS_COT = {
+    web: {
+      intro: 'Cuéntanos de tu sitio y te mandamos una propuesta a tu medida.',
+      campos: [
+        { id: 'tipo', label: 'Tipo de sitio', sel: ['Landing (1 página)', 'Corporativo (varias páginas)', 'Tienda en línea', 'No estoy seguro'], req: true },
+        { id: 'secciones', label: '¿Qué secciones o páginas llevará?', ph: 'Ej. inicio, servicios, contacto' },
+        { id: 'funciones', label: '¿Qué necesitas que haga? (tienda, reservas, blog, formularios…)', area: true },
+        { id: 'material', label: '¿Ya tienes logo y contenido (textos/fotos)?', sel: ['Sí, todo listo', 'Parcial', 'No, necesito diseño'] },
+        { id: 'referencia', label: 'Un sitio de referencia que te guste (opcional)', ph: 'https://' },
+        { id: 'fecha', label: '¿Para cuándo lo necesitas?' },
+      ],
+    },
+    lona: {
+      intro: 'Las lonas y vinil se cobran por medida. Dinos las tuyas y te cotizamos.',
+      campos: [
+        { id: 'medidas', label: 'Medidas (ancho × alto)', ph: 'Ej. 2 × 1 m', req: true },
+        { id: 'cantidad', label: 'Cantidad', num: true, val: '1', req: true },
+        { id: 'uso', label: '¿Dónde se usará?', sel: ['Exterior', 'Interior'] },
+        { id: 'acabados', label: 'Acabados (ojillos, dobladillo, ¿instalación?)', area: true },
+        { id: 'diseno', label: '¿Tienes el diseño listo?', sel: ['Sí, listo para imprimir', 'No, necesito diseño'] },
+      ],
+    },
+    generico: {
+      intro: 'Cuéntanos qué necesitas y te preparamos una cotización.',
+      campos: [
+        { id: 'descripcion', label: 'Describe tu solicitud', area: true, req: true },
+        { id: 'cantidad', label: 'Cantidad', num: true, val: '1' },
+        { id: 'medidas', label: 'Medidas (si aplica)', ph: 'Ej. 2 × 1 m' },
+      ],
+    },
+  };
+
+  const tipoCotizacion = p =>
+    !p ? 'generico'
+    : p.categoria === 'Desarrollo web' ? 'web'
+    : p.categoria === 'Gran formato' ? 'lona'
+    : 'generico';
+
+  let cotTipo = 'generico';
+
+  function renderCamposCot(tipo) {
+    const cont = $('cotDinamico');
+    cont.innerHTML = '';
+    CAMPOS_COT[tipo].campos.forEach(c => {
+      const f = document.createElement('div');
+      f.className = 'form__field';
+      const cid = 'cotd_' + c.id;
+      if (c.sel) {
+        f.innerHTML =
+          `<label class="form__label form__label--select" for="${cid}">${c.label}${c.req ? ' *' : ''}</label>` +
+          `<select id="${cid}" class="form__select">${c.sel.map(o => `<option>${o}</option>`).join('')}</select>`;
+      } else if (c.area) {
+        f.innerHTML =
+          `<textarea id="${cid}" class="form__input form__input--area" placeholder=" "></textarea>` +
+          `<label class="form__label" for="${cid}">${c.label}${c.req ? ' *' : ''}</label>`;
+      } else {
+        f.innerHTML =
+          `<input id="${cid}" type="${c.num ? 'number' : 'text'}" class="form__input" placeholder=" "${c.num ? ' min="1"' : ''}${c.val ? ` value="${c.val}"` : ''}>` +
+          `<label class="form__label" for="${cid}">${c.label}${c.req ? ' *' : ''}</label>`;
+      }
+      cont.appendChild(f);
+    });
+  }
+
   function abrirCotizacion(p) {
+    cotTipo = tipoCotizacion(p);
     $('cotProducto').value = p ? p.id : '';
-    $('cotAsunto').value = p ? p.nombre : '';
+    $('cotAsunto').value = p ? p.nombre : 'Cotización general';
     $('cotTitulo').textContent = p ? `Cotizar: ${p.nombre}` : 'Solicitar cotización';
+    $('cotIntro').textContent = CAMPOS_COT[cotTipo].intro;
+    renderCamposCot(cotTipo);
     $('cotModal').hidden = false;
     document.body.style.overflow = 'hidden';
     setTimeout(() => $('cotNombre').focus(), 50);
@@ -332,18 +401,37 @@
     const err = $('cotError'), ok = $('cotOk'), btn = $('cotEnviar');
     err.hidden = true; ok.hidden = true;
 
+    // Recoge las respuestas de los campos dinámicos.
+    const campos = CAMPOS_COT[cotTipo].campos;
+    const respuestas = [];
+    let medidas = '', cantidad = 1, faltaReq = '';
+    campos.forEach(c => {
+      const el = $('cotd_' + c.id);
+      const v = (el?.value ?? '').trim();
+      if (c.req && !v) faltaReq = faltaReq || c.label;
+      if (v) respuestas.push(`${c.label}: ${v}`);
+      if (c.id === 'medidas') medidas = v;
+      if (c.id === 'cantidad') cantidad = Number(v) || 1;
+    });
+
+    if (faltaReq) {
+      err.textContent = `Completa: ${faltaReq}.`;
+      err.hidden = false;
+      return;
+    }
+
     const productoId = $('cotProducto').value;
-    const cantidad = Number($('cotCantidad').value) || 1;
     const payload = {
       nombre: $('cotNombre').value.trim(),
       email: $('cotEmail').value.trim(),
       telefono: $('cotTel').value.trim(),
       notas: $('cotMensaje').value.trim(),
       asunto: $('cotAsunto').value.trim(),
-      descripcion: $('cotDescripcion').value.trim(),
-      tipoPapel: $('cotPapel').value,
+      tipoCotizacion: cotTipo,
+      // Todas las respuestas del formulario, ya formateadas para la suite.
+      descripcion: respuestas.join('\n'),
       cantidad,
-      medidas: $('cotMedidas').value.trim(),
+      medidas,
       items: productoId ? [{ id: productoId, cantidad }] : []
     };
 

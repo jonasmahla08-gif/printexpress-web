@@ -990,3 +990,6 @@ body.has-anuncio .tienda--pagina{padding-top:calc(72px + 38px + 10px)}
   .header__nav.is-open{max-height:320px;box-shadow:0 10px 30px rgba(26,26,26,.08)}
   .header__link{padding:14px 0;font-size:.9rem}
 }
+
+/* Intro del modal de cotización (cambia según el tipo de producto) */
+.cot-modal__intro{font-size:.9rem;color:var(--gray-700);margin-bottom:var(--s-sm);line-height:1.5}
