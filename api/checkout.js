@@ -3,7 +3,7 @@
 // nunca del navegador. Devuelve la URL a la que hay que redirigir al cliente.
 
 import Stripe from 'stripe';
-import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio,
+import { db, preciosReales, limpiaContacto, validaEntrega, costoEnvio, zonasEnvio,
          promoEstado, descuentoPromo, promoArranco, cors } from './_lib.js';
 
 // Serializa las lineas y las parte en trozos <=480 chars (limite Stripe: 500
@@ -37,16 +37,20 @@ export default async function handler(req, res) {
     const { lineas, totales, requiereEntrega } =
       await preciosReales(db(), req.body?.items);
 
+    // Zonas de envio: se administran en la suite (tabla config). Con respaldo.
+    const zonas = await zonasEnvio(db());
+
     // Bloquea el cobro si hay producto fisico fuera de la zona de cobertura.
     const entrega = validaEntrega({
       requiereEntrega,
       localidad: req.body?.localidad,
-      direccion: req.body?.direccion
+      direccion: req.body?.direccion,
+      zonas
     });
 
     // Envio por zona (0 para pedidos digitales). El monto real lo decide el
     // servidor, nunca el navegador.
-    const envio = costoEnvio(requiereEntrega, entrega.localidad);
+    const envio = costoEnvio(requiereEntrega, entrega.localidad, zonas);
 
     /* Promo "3 primeras compras -60%": solo productos, con tope, 1 por
        telefono. Se decide en el servidor con los pedidos PAGADOS de la base;

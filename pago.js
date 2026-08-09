@@ -3,8 +3,39 @@
    Resumen del pedido, datos de entrega y cobro con Stripe
    ============================================== */
 (() => {
-  const { money, esDigital, ZONAS_ENTREGA, costoEnvio, cargarCatalogo, detallarCarrito,
+  const { money, esDigital, cargarCatalogo, detallarCarrito,
           leerCarrito, guardarCarrito, $ } = window.PE;
+
+  // Zonas de envío: se leen del servidor (se administran en la suite). Con
+  // respaldo por si el endpoint falla.
+  let zonasWeb = [];
+  const norm = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase();
+  const enZona = loc => zonasWeb.some(z => norm(z.nombre) === norm(loc));
+  const precioEnvio = loc => { const z = zonasWeb.find(x => norm(x.nombre) === norm(loc)); return z ? Number(z.precio) : 0; };
+  const nombresZonas = () => zonasWeb.map(z => z.nombre).join(', ');
+
+  async function cargarZonas() {
+    try {
+      const r = await fetch('/api/config-tienda');
+      const d = await r.json();
+      if (Array.isArray(d.zonas) && d.zonas.length) zonasWeb = d.zonas;
+    } catch { /* usa respaldo */ }
+    if (!zonasWeb.length) {
+      zonasWeb = [
+        { nombre: 'Leona Vicario', precio: 20 }, { nombre: 'Alfredo V. Bonfil', precio: 30 },
+        { nombre: 'Cancún', precio: 60 }, { nombre: 'Puerto Morelos', precio: 70 },
+      ];
+    }
+    const sel = $('checkoutLocalidad');
+    if (sel) {
+      const actual = sel.value;
+      sel.innerHTML =
+        '<option value="">Elige tu localidad…</option>' +
+        zonasWeb.map(z => `<option value="${z.nombre}">${z.nombre}</option>`).join('') +
+        '<option value="__fuera__">Otra localidad</option>';
+      sel.value = actual;
+    }
+  }
 
   let catalogo = [];
   let pedido = null;   // resultado de detallarCarrito
@@ -27,6 +58,8 @@
     if (!pedido.piezas) return mostrarVacio();
 
     $('pagoCargando').hidden = true;
+    await cargarZonas();
+
     $('pagoGrid').hidden = false;
 
     // Si el pedido es solo digital, el paso de entrega no existe:
@@ -84,7 +117,7 @@
   // vez que el cliente elige o cambia su localidad.
   function pintarTotales() {
     const loc = pedido.requiereEntrega ? $('checkoutLocalidad').value : '';
-    const envio = pedido.requiereEntrega ? costoEnvio(loc) : 0;
+    const envio = pedido.requiereEntrega ? precioEnvio(loc) : 0;
 
     $('pagoSubtotal').textContent = money(pedido.total);
     if (!pedido.requiereEntrega) {
@@ -122,10 +155,10 @@
       return;
     }
 
-    if (!ZONAS_ENTREGA.includes(loc)) {
+    if (!enZona(loc)) {
       aviso.className = 'zona-aviso zona-aviso--bloqueo';
       aviso.innerHTML =
-        'Todavía no entregamos productos físicos fuera de ' + ZONAS_ENTREGA.join(', ') + '.<br>' +
+        'Todavía no entregamos productos físicos fuera de ' + nombresZonas() + '.<br>' +
         '<a href="https://wa.me/529981005174?text=Hola,%20quiero%20un%20env%C3%ADo%20fuera%20de%20su%20zona" ' +
         'target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y buscamos una opción de envío, ' +
         'o deja solo los productos digitales.';
@@ -163,7 +196,7 @@
     const direccion = pedido.requiereEntrega ? $('checkoutDireccion').value.trim() : '';
 
     if (pedido.requiereEntrega) {
-      if (!ZONAS_ENTREGA.includes(localidad)) {
+      if (!enZona(localidad)) {
         return falla('Elige una localidad dentro de nuestra zona de entrega.');
       }
       if (direccion.length < 8) return falla('Escribe la dirección de entrega.');

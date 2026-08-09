@@ -42,33 +42,40 @@ const normaliza = s =>
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quita acentos
     .trim().toLowerCase();
 
-export const zonaPermitida = localidad =>
-  ZONAS_ENTREGA.some(z => normaliza(z) === normaliza(localidad));
-
 /* ============================================================
-   TARIFAS DE ENVÍO (fuente de la verdad)
-   Tarifa fija por localidad para productos físicos. Los digitales
-   no pagan envío. `tienda-comun.js` tiene una copia SOLO para
-   mostrar el costo en pantalla; quien cobra es este archivo.
-
-   >> Montos estimados por cercanía al taller. AJUSTA a tus costos
-      reales editando SOLO esta tabla. La clave es el nombre de la
-      localidad tal como aparece en ZONAS_ENTREGA.
+   TARIFAS DE ENVÍO
+   Ahora se administran desde la SUITE (tabla `config`, fila 'envio').
+   Estos valores son solo el RESPALDO por si la base no responde:
+   asi el cobro nunca se rompe. La suite es la fuente de la verdad.
    ============================================================ */
-export const TARIFAS_ENVIO = {
-  'Leona Vicario':     20,
-  'Alfredo V. Bonfil': 30,
-  'Cancún':            60,
-  'Puerto Morelos':    70
-};
+export const ZONAS_FALLBACK = [
+  { nombre: 'Leona Vicario',     precio: 20 },
+  { nombre: 'Alfredo V. Bonfil', precio: 30 },
+  { nombre: 'Cancún',            precio: 60 },
+  { nombre: 'Puerto Morelos',    precio: 70 },
+];
 
-// Costo de envío de una localidad. 0 si no requiere entrega física o si la
-// localidad no está en la tabla (validaEntrega ya habrá rechazado ese caso).
-export function costoEnvio(requiereEntrega, localidad) {
+// Lee las zonas de envío de la base; si falla, usa el respaldo (nunca rompe).
+export async function zonasEnvio(supabase) {
+  try {
+    const { data } = await supabase.from('config').select('data').eq('id', 'envio').maybeSingle();
+    const z = data?.data?.zonas;
+    if (Array.isArray(z) && z.length) {
+      return z.filter(x => x && x.nombre).map(x => ({ nombre: String(x.nombre), precio: Number(x.precio) || 0 }));
+    }
+  } catch (e) { console.error('[zonasEnvio]', e.message); }
+  return ZONAS_FALLBACK;
+}
+
+// ¿La localidad está en la lista de zonas dada?
+export const zonaPermitida = (localidad, zonas = ZONAS_FALLBACK) =>
+  zonas.some(z => normaliza(z.nombre) === normaliza(localidad));
+
+// Costo de envío de una localidad. 0 si no requiere entrega física.
+export function costoEnvio(requiereEntrega, localidad, zonas = ZONAS_FALLBACK) {
   if (!requiereEntrega) return 0;
-  const entry = Object.entries(TARIFAS_ENVIO)
-    .find(([z]) => normaliza(z) === normaliza(localidad));
-  return entry ? entry[1] : 0;
+  const z = zonas.find(x => normaliza(x.nombre) === normaliza(localidad));
+  return z ? Number(z.precio) : 0;
 }
 
 /* ============================================================
@@ -251,13 +258,13 @@ export async function preciosReales(supabase, items) {
  * Esta validacion vive en el servidor a proposito: el bloqueo del boton en
  * el navegador es solo comodidad, cualquiera puede saltarselo con un POST.
  */
-export function validaEntrega({ requiereEntrega, localidad, direccion }) {
+export function validaEntrega({ requiereEntrega, localidad, direccion, zonas = ZONAS_FALLBACK }) {
   if (!requiereEntrega) return { localidad: '', direccion: '' };
 
-  if (!zonaPermitida(localidad)) {
+  if (!zonaPermitida(localidad, zonas)) {
     throw new Error(
       'Por ahora solo entregamos productos físicos en ' +
-      ZONAS_ENTREGA.join(', ') + '. ' +
+      zonas.map(z => z.nombre).join(', ') + '. ' +
       'Los productos digitales sí los enviamos a todo México.'
     );
   }
