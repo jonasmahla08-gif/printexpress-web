@@ -212,10 +212,18 @@
       btn.addEventListener('click', () => {
         location.href = `tienda.html?cotizar=${encodeURIComponent(p.id)}`;
       });
+      // El aviso depende del tipo de cotización (no todo es lona).
       const av = $('fichaAviso');
-      av.textContent = p.solo_cotizacion
-        ? 'Este servicio se contrata junto con la lona, y se cotiza con ella según tus medidas.'
-        : 'Este trabajo se cobra por metro cuadrado, así que el precio final depende de tus medidas.';
+      if (!p.solo_cotizacion) {
+        av.textContent = 'Este trabajo se cobra por metro cuadrado, así que el precio final depende de tus medidas.';
+      } else if (p.categoria === 'Desarrollo web') {
+        av.textContent = 'Cada sitio web se cotiza a tu medida. Cuéntanos qué necesitas y te enviamos una propuesta.';
+        btn.textContent = 'Solicitar propuesta';
+      } else if (p.categoria === 'Gran formato') {
+        av.textContent = 'Este servicio de instalación se cotiza junto con tu lona, según tus medidas.';
+      } else {
+        av.textContent = 'Este servicio se cotiza a tu medida. Cuéntanos qué necesitas.';
+      }
       av.hidden = false;
     } else if (esComplemento(p) && !complementoDisponible(p, catalogoGlobal)) {
       // Complemento sin su producto principal en el carrito.
