@@ -2,11 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/(.*)",
+      "source": "/((?!pausa).*)",
       "has": [{ "type": "host", "value": "^(www\\.)?printexpressweb\\.com$" }],
-      "destination": "/pausa.html"
+      "destination": "/pausa",
+      "permanent": false
     }
   ]
 }
