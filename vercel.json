@@ -1,13 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/((?!pausa).*)",
-      "has": [{ "type": "host", "value": "^(www\\.)?printexpressweb\\.com$" }],
-      "destination": "/pausa",
-      "permanent": false
-    }
-  ]
+  "trailingSlash": false
 }
